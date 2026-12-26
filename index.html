@@ -498,6 +498,40 @@
       line-height: 1.7;
     }
 
+    .limit-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      z-index: 50;
+      max-width: min(92vw, 440px);
+      padding: 14px 22px;
+      border: 1px solid rgba(240, 217, 200, 0.95);
+      border-radius: 999px;
+      color: #8a4b2a;
+      background: rgba(255, 248, 240, 0.96);
+      box-shadow: 0 14px 36px rgba(214, 140, 120, 0.32);
+      font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-align: center;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(-50%, 16px) scale(0.97);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .limit-toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0) scale(1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .limit-toast {
+        transition: opacity 0.2s ease;
+        transform: translate(-50%, 0);
+      }
+    }
+
     .hidden {
       display: none !important;
     }
@@ -716,6 +750,7 @@
       </div>
 
       <div id="lengthWarning" class="status-message" aria-live="polite"></div>
+      <div id="limitToast" class="limit-toast" role="status" aria-live="polite"></div>
 
       <div class="notice">
         このツールは、ひまり旅館の部屋名専用です。
@@ -795,7 +830,8 @@
       visibleCount: $("#visibleCount"),
       generatedCount: $("#generatedCount"),
       tagCount: $("#tagCount"),
-      lengthWarning: $("#lengthWarning")
+      lengthWarning: $("#lengthWarning"),
+      limitToast: $("#limitToast")
     };
 
     const DEFAULT_STATE = {
@@ -1124,6 +1160,20 @@
       }
     }
 
+    let wasOverLimit = false;
+    let limitToastTimer = null;
+
+    function showLimitToast(generatedLength, limit) {
+      const over = generatedLength - limit;
+      elements.limitToast.textContent =
+        `⚠️ 40文字制限を${over}文字超えています（生成文字数 ${generatedLength}文字）`;
+      elements.limitToast.classList.add("show");
+      clearTimeout(limitToastTimer);
+      limitToastTimer = setTimeout(() => {
+        elements.limitToast.classList.remove("show");
+      }, 3600);
+    }
+
     function renderCounters(rawText, output) {
       const visibleLength = Array.from(rawText).length;
       const generatedLength = Array.from(output).length;
@@ -1138,12 +1188,18 @@
       elements.lengthWarning.textContent = "";
 
       if (generatedLength > limit) {
+        if (!wasOverLimit) {
+          showLimitToast(generatedLength, limit);
+        }
+        wasOverLimit = true;
         setStatus(
           elements.resultWarning,
           "⚠️ ひまり旅館の40文字制限を超えています。",
           "danger"
         );
       } else {
+        wasOverLimit = false;
+        elements.limitToast.classList.remove("show");
         elements.resultWarning.textContent = "";
         elements.resultWarning.className = "status-message";
       }
