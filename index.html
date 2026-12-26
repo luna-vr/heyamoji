@@ -827,15 +827,16 @@
       ["black", "⚫ ブラック", "black", "#000000"],
       ["beginner", "🟢 初心者歓迎", "green", "#00FF00", true],
       ["warning", "⚠️ 警戒色", "yellow", "#FFFF00", true],
-      ["danger", "🚫 危険", "red", "#FF0000", true]
-    ].map(([id, label, colorName, startColor, bold = false]) => ({
+      ["danger", "🚫 危険", "red", "#FF0000", true],
+      ["sexy", "💋 セクシー", null, "#FF69B4", false, true]
+    ].map(([id, label, colorName, startColor, bold = false, italic = false]) => ({
       id,
       label,
       mode: "single",
       colorName,
       startColor,
       bold,
-      italic: false,
+      italic,
       underline: false
     }));
 
