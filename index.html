@@ -365,6 +365,30 @@
       outline: none;
     }
 
+    .tab-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-button {
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text-subtle);
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-button[aria-selected="true"] {
+      border-color: var(--primary);
+      background: linear-gradient(135deg, #f6a5b8, #f7c59f);
+      color: #5b4036;
+    }
+
     .partial-tools {
       display: flex;
       flex-wrap: wrap;
@@ -735,6 +759,20 @@
         <p class="mode-note">※ひまり旅館の部屋名は40文字制限です。部屋名の文字を選択してから色やプリセットを選ぶと、その部分だけに装飾が付きます。選択していないときは部屋名全体に付きます。</p>
       </div>
 
+      <div class="section">
+        <div class="option-list">
+          <button class="partial-button" type="button" id="clearDecorationButton">装飾を消す</button>
+          <button class="partial-button" type="button" id="undoButton">↩ 戻す</button>
+          <button class="partial-button" type="button" id="redoButton">↪ 進める</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="tab-list" role="tablist">
+          <button class="tab-button" type="button" role="tab" id="manualTab" aria-selected="true">自分で設定</button>
+          <button class="tab-button" type="button" role="tab" id="presetTab" aria-selected="false">プリセット</button>
+        </div>
+        <div id="manualPanel">
       <div class="section" id="extraSettings">
         <h3 class="section-title">追加装飾</h3>
         <div class="option-list">
@@ -750,15 +788,7 @@
             <input id="underlineOption" type="checkbox">
             下線
           </label>
-          <button class="partial-button" type="button" id="clearDecorationButton">装飾を消す</button>
-          <button class="partial-button" type="button" id="undoButton">↩ 戻す</button>
-          <button class="partial-button" type="button" id="redoButton">↪ 進める</button>
         </div>
-      </div>
-
-      <div class="section">
-        <h3 class="section-title">プリセット</h3>
-        <div id="presetList" class="preset-list"></div>
       </div>
 
       <div class="section" id="colorSettings">
@@ -793,6 +823,16 @@
               </div>
             </div>
           </div>
+        </div>
+      </div>
+
+        </div>
+        <div id="presetPanel" class="hidden">
+      <div class="section">
+        <h3 class="section-title">プリセット</h3>
+        <div id="presetList" class="preset-list"></div>
+      </div>
+
         </div>
       </div>
 
@@ -863,6 +903,10 @@
       undoButton: $("#undoButton"),
       redoButton: $("#redoButton"),
       presetList: $("#presetList"),
+      manualTab: $("#manualTab"),
+      presetTab: $("#presetTab"),
+      manualPanel: $("#manualPanel"),
+      presetPanel: $("#presetPanel"),
       copyButton: $("#copyButton"),
       resetButton: $("#resetButton"),
       copyStatus: $("#copyStatus"),
@@ -1425,7 +1469,17 @@
       updateStyleCheckboxes();
     }
 
+    function selectTab(which) {
+      const manual = which === "manual";
+      elements.manualTab.setAttribute("aria-selected", String(manual));
+      elements.presetTab.setAttribute("aria-selected", String(!manual));
+      elements.manualPanel.classList.toggle("hidden", !manual);
+      elements.presetPanel.classList.toggle("hidden", manual);
+    }
+
     function attachEvents() {
+      elements.manualTab.addEventListener("click", () => selectTab("manual"));
+      elements.presetTab.addEventListener("click", () => selectTab("preset"));
       let composing = false;
       elements.sourceText.addEventListener("compositionstart", () => {
         composing = true;
