@@ -3,26 +3,26 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="VRChatで使える文字装飾を簡単に生成できる無料ツール。文字色・グラデーション・レインボー・太字・斜体・下線に対応し、ひまり旅館の部屋名作成にも利用できます。">
-  <link rel="canonical" href="https://vrc-moji.tools.vpop.site/">
+  <meta name="description" content="VRChatワールド「ひまり旅館」の部屋名を装飾する無料ツール。40文字制限を確認しながら、文字色・グラデーション・レインボー・太字・斜体・下線の装飾タグを生成できます。">
+  <link rel="canonical" href="https://heyamoji.vpop.site/">
 
   <meta property="og:type" content="website">
-  <meta property="og:title" content="VRC文字装飾メーカー">
-  <meta property="og:description" content="VRChat向けの文字色・グラデーション・太字などを簡単に生成できる無料ツールです。">
-  <meta property="og:url" content="https://vrc-moji.tools.vpop.site/">
-  <meta property="og:image" content="https://vrc-moji.tools.vpop.site/ogp.png">
+  <meta property="og:title" content="へやもじ">
+  <meta property="og:description" content="「ひまり旅館」の部屋名専用。文字色・グラデーション・太字などの装飾タグを、40文字制限を確認しながら生成できる無料ツールです。">
+  <meta property="og:url" content="https://heyamoji.vpop.site/">
+  <meta property="og:image" content="https://heyamoji.vpop.site/ogp.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="VRC文字装飾メーカー">
-  <meta property="og:site_name" content="VRC文字装飾メーカー">
+  <meta property="og:image:alt" content="へやもじ">
+  <meta property="og:site_name" content="へやもじ">
   <meta property="og:locale" content="ja_JP">
 
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="VRC文字装飾メーカー">
-  <meta name="twitter:description" content="VRChat向けの文字装飾を簡単に生成できる無料ツールです。">
-  <meta name="twitter:image" content="https://vrc-moji.tools.vpop.site/ogp.png">
+  <meta name="twitter:title" content="へやもじ">
+  <meta name="twitter:description" content="「ひまり旅館」の部屋名専用の文字装飾ツールです。">
+  <meta name="twitter:image" content="https://heyamoji.vpop.site/ogp.png">
 
-  <title>VRC文字装飾メーカー | VRChat向け文字装飾生成ツール</title>
+  <title>へやもじ | ひまり旅館の部屋名装飾ツール</title>
 
   <style>
     :root {
@@ -547,11 +547,11 @@
 <body>
   <header class="site-header">
     <div class="container">
-      <div class="badge">VRChat向け・非公式ツール</div>
-      <h1 class="site-title">VRC文字装飾メーカー</h1>
+      <div class="badge">ひまり旅館専用・非公式ツール</div>
+      <h1 class="site-title">へやもじ</h1>
       <p class="site-description">
-        部屋名や案内文を入力し、色やグラデーションなどの装飾タグを生成できます。
-        完成した文字列をコピーして、対応しているVRChatワールドの入力欄に貼り付けてください。
+        「ひまり旅館」の部屋名を入力し、色やグラデーションなどの装飾タグを生成できます。
+        完成した文字列をコピーして、ひまり旅館の部屋名入力欄に貼り付けてください。
       </p>
     </div>
   </header>
@@ -561,7 +561,7 @@
       <h2 class="panel-title">装飾を設定</h2>
 
       <div class="section">
-        <label class="field-label" for="sourceText">装飾する文字</label>
+        <label class="field-label" for="sourceText">部屋名</label>
         <input
           id="sourceText"
           class="text-input"
@@ -593,7 +593,7 @@
             レインボー
           </label>
         </div>
-        <p class="mode-note">※ひまり旅館では40文字制限のため、グラデーション・レインボーは使用できない場合があります。</p>
+        <p class="mode-note">※ひまり旅館の部屋名は40文字制限です。グラデーション・レインボーは、文字数によっては制限に収まらない場合があります。</p>
       </div>
 
       <div class="section hidden" id="colorSettings">
@@ -706,8 +706,8 @@
       <div id="lengthWarning" class="status-message" aria-live="polite"></div>
 
       <div class="notice">
-        対応しているタグや入力可能な文字数は、利用するワールドによって異なります。
-        色タグ以外の装飾は正常に反映されない場合があります。
+        このツールは、ひまり旅館の部屋名専用です。
+        生成した文字列が40文字を超えると、部屋名に設定できません。
       </div>
     
       </div>
@@ -741,7 +741,7 @@
 
   <footer class="container site-footer">
     本サービスは非公式ツールです。<br>
-    VRChat Inc.およびワールド制作者とは関係ありません。
+    VRChat Inc.および「ひまり旅館」制作者とは関係ありません。
   </footer>
 
   <script>
@@ -1013,13 +1013,17 @@
         .replaceAll(">", "&gt;");
     }
 
+    /*
+     * ひまり旅館の部屋名では閉じタグが不要なため付けない。
+     * 40文字制限の中で使える文字数を増やすための仕様。
+     */
     function wrapTag(text, tag) {
-      return `<${tag}>${text}</${tag}>`;
+      return `<${tag}>${text}`;
     }
 
     function wrapColor(text, color, underline) {
       const content = underline ? wrapTag(text, "u") : text;
-      return `<color=${color}>${content}</color>`;
+      return `<color=${color}>${content}`;
     }
 
     function colorizeCharacters(text, getColor) {

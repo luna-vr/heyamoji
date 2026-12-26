@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://vrc-moji.tools.vpop.site/sitemap.xml
+Sitemap: https://heyamoji.vpop.site/sitemap.xml
