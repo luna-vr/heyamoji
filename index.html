@@ -631,7 +631,7 @@
             単色
           </label>
         </div>
-        <p class="mode-note">※ひまり旅館の部屋名は40文字制限です。単色は色タグ15文字分が加わるため、部屋名は25文字までです。太字・斜体・下線を重ねると、その分だけ短くなります。</p>
+        <p class="mode-note">※ひまり旅館の部屋名は40文字制限です。単色は色タグの分だけ長くなります（プリセットの色名なら11〜14文字分、カラーコードなら15文字分）。太字・斜体・下線を重ねると、その分だけ短くなります。</p>
       </div>
 
       <div class="section hidden" id="colorSettings">
@@ -792,33 +792,31 @@
       text: "初心者歓迎",
       mode: "none",
       startColor: "#FF4F9A",
+      colorName: null,
       bold: false,
       italic: false,
       underline: false
     };
 
+    // プリセットは色名（<color=red>など）で登録し、生成コードを短くする。
+    // startColorはプレビュー表示用の色。
     const PRESETS = [
-      ["pink", "🌸 ピンク", "#FF69B4"],
-      ["blue", "💙 ブルー", "#4DA6FF"],
-      ["green", "💚 グリーン", "#32CD32"],
-      ["red", "❤️ レッド", "#FF3B30"],
-      ["sunset", "🌅 サンセット", "#FF7A45"],
-      ["ocean", "🌊 オーシャン", "#0090FF"],
-      ["sakura", "🌸 桜", "#FF9ECF"],
-      ["galaxy", "🌌 ギャラクシー", "#8A4CFF", true],
-      ["gold", "🥇 ゴールド", "#C99200", true],
-      ["silver", "🥈 シルバー", "#9E9E9E", true],
-      ["neonBlue", "🔷 ネオンブルー", "#00B7FF", true],
-      ["neonPurple", "🟣 ネオンパープル", "#B44CFF", true],
-      ["neonGreen", "🟢 ネオングリーン", "#39D353", true],
-      ["neonPink", "🩷 ネオンピンク", "#FF4FC3", true],
-      ["beginner", "🟢 初心者歓迎", "#32CD32", true],
-      ["warning", "⚠️ 警戒色", "#E6B800", true],
-      ["danger", "🚫 危険", "#FF3030", true]
-    ].map(([id, label, startColor, bold = false]) => ({
+      ["red", "🔴 レッド", "red", "#FF0000"],
+      ["orange", "🟠 オレンジ", "orange", "#FFA500"],
+      ["yellow", "🟡 イエロー", "yellow", "#FFFF00"],
+      ["green", "🟢 グリーン", "green", "#00FF00"],
+      ["blue", "🔵 ブルー", "blue", "#0000FF"],
+      ["purple", "🟣 パープル", "purple", "#800080"],
+      ["white", "⚪ ホワイト", "white", "#FFFFFF"],
+      ["black", "⚫ ブラック", "black", "#000000"],
+      ["beginner", "🟢 初心者歓迎", "green", "#00FF00", true],
+      ["warning", "⚠️ 警戒色", "yellow", "#FFFF00", true],
+      ["danger", "🚫 危険", "red", "#FF0000", true]
+    ].map(([id, label, colorName, startColor, bold = false]) => ({
       id,
       label,
       mode: "single",
+      colorName,
       startColor,
       bold,
       italic: false,
@@ -827,14 +825,19 @@
 
     const MODE_GENERATORS = {
       none: (text) => text,
-      single: (text, state) => wrapColor(text, state.startColor, state.underline)
+      single: (text, state) =>
+        wrapColor(text, state.colorName ?? state.startColor, state.underline)
     };
+
+    // プリセットで選んだ色名。ピッカーを手で動かしたら解除してカラーコードに戻す。
+    let selectedColorName = null;
 
     function getState() {
       return {
         text: elements.sourceText.value,
         mode: $('input[name="colorMode"]:checked').value,
         startColor: normalizeHex(elements.startHex.value) ?? "#FFFFFF",
+        colorName: selectedColorName,
         bold: elements.boldOption.checked,
         italic: elements.italicOption.checked,
         underline: elements.underlineOption.checked
@@ -844,6 +847,7 @@
     function applyState(state) {
       elements.sourceText.value = state.text ?? elements.sourceText.value;
       setMode(state.mode);
+      selectedColorName = state.colorName ?? null;
       setPickerColor("start", state.startColor);
       elements.boldOption.checked = Boolean(state.bold);
       elements.italicOption.checked = Boolean(state.italic);
@@ -1173,12 +1177,14 @@
 
       [hue, sat, light].forEach((input) => {
         input.addEventListener("input", () => {
+          selectedColorName = null;
           updatePickerVisuals(prefix);
           render();
         });
       });
 
       hex.addEventListener("input", () => {
+        selectedColorName = null;
         const normalized = normalizeHex(hex.value);
         hex.setAttribute("aria-invalid", String(!normalized));
 
