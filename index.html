@@ -365,6 +365,38 @@
       outline: none;
     }
 
+    .partial-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .partial-button {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .partial-button:hover {
+      border-color: var(--primary);
+    }
+
+    .partial-swatch {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      margin-right: 6px;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      vertical-align: -1px;
+    }
+
     .preset-list {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -643,6 +675,10 @@
             <input type="radio" name="colorMode" value="single">
             単色
           </label>
+          <label class="choice">
+            <input type="radio" name="colorMode" value="partial">
+            部分装飾
+          </label>
         </div>
         <p class="mode-note">※ひまり旅館の部屋名は40文字制限です。単色は色タグの分だけ長くなります（プリセットの色名なら11〜14文字分、カラーコードなら15文字分）。太字・斜体・下線を重ねると、その分だけ短くなります。</p>
       </div>
@@ -682,7 +718,20 @@
         </div>
       </div>
 
-      <div class="section">
+      <div class="section hidden" id="partialSettings">
+        <h3 class="section-title">部分装飾</h3>
+        <p class="mode-note">部屋名の文字を選択してから、下のボタンを押すと選択した部分だけに装飾が付きます。色は上の「文字色」で選んだ色も使えます。部屋名を書き換えると部分装飾はリセットされます。</p>
+        <div class="partial-tools" id="partialColorTools"></div>
+        <div class="partial-tools">
+          <button class="partial-button" type="button" data-partial-style="bold"><b>太字</b></button>
+          <button class="partial-button" type="button" data-partial-style="italic"><i>斜体</i></button>
+          <button class="partial-button" type="button" data-partial-style="underline"><u>下線</u></button>
+          <button class="partial-button" type="button" id="partialClearButton">装飾を全部消す</button>
+        </div>
+        <div id="partialStatus" class="status-message" aria-live="polite"></div>
+      </div>
+
+      <div class="section" id="extraSettings">
         <h3 class="section-title">追加装飾</h3>
         <div class="option-list">
           <label class="choice">
@@ -789,6 +838,11 @@
       startSatValue: $("#startSatValue"),
       startLightValue: $("#startLightValue"),
       colorSettings: $("#colorSettings"),
+      partialSettings: $("#partialSettings"),
+      partialColorTools: $("#partialColorTools"),
+      partialStatus: $("#partialStatus"),
+      partialClearButton: $("#partialClearButton"),
+      extraSettings: $("#extraSettings"),
       boldOption: $("#boldOption"),
       italicOption: $("#italicOption"),
       underlineOption: $("#underlineOption"),
@@ -1053,9 +1107,188 @@
     }
 
     function generateOutput(state) {
+      if (state.mode === "partial") {
+        syncPartialSegments(state.text);
+        return generatePartialOutput(partialSegments);
+      }
       const safeText = escapeRichText(state.text);
       const generator = MODE_GENERATORS[state.mode] ?? MODE_GENERATORS.none;
       return applyTextStyles(generator(safeText, state), state);
+    }
+
+    /*
+     * 部分装飾: 部屋名を装飾付きの区間（セグメント）に分けて保持する。
+     * 生成時は装飾が変わる境目にだけタグを出し、最後の閉じタグは付けない。
+     * 色は次の<color>タグで上書きされるため、色の切り替えに閉じタグは不要。
+     * 色を消して通常色に戻す場合だけ</color>が必要。
+     */
+    const NAMED_COLORS = [
+      ["red", "レッド", "#FF0000"],
+      ["orange", "オレンジ", "#FFA500"],
+      ["yellow", "イエロー", "#FFFF00"],
+      ["green", "グリーン", "#00FF00"],
+      ["blue", "ブルー", "#0000FF"],
+      ["purple", "パープル", "#800080"],
+      ["white", "ホワイト", "#FFFFFF"],
+      ["black", "ブラック", "#000000"]
+    ];
+
+    let partialSegments = [];
+
+    function plainSegment(text) {
+      return { text, color: null, previewColor: null, bold: false, italic: false, underline: false };
+    }
+
+    function syncPartialSegments(text) {
+      if (partialSegments.map((segment) => segment.text).join("") !== text) {
+        partialSegments = text ? [plainSegment(text)] : [];
+      }
+    }
+
+    function segmentStyleKey(segment) {
+      return [segment.color, segment.bold, segment.italic, segment.underline].join("|");
+    }
+
+    function mergeSegments(segments) {
+      const merged = [];
+      segments.forEach((segment) => {
+        if (!segment.text) return;
+        const last = merged[merged.length - 1];
+        if (last && segmentStyleKey(last) === segmentStyleKey(segment)) {
+          last.text += segment.text;
+        } else {
+          merged.push({ ...segment });
+        }
+      });
+      return merged;
+    }
+
+    // 選択範囲 [start, end) に変更関数を適用する
+    function applyToSelection(start, end, change) {
+      const next = [];
+      let position = 0;
+      partialSegments.forEach((segment) => {
+        const segmentStart = position;
+        const segmentEnd = position + segment.text.length;
+        position = segmentEnd;
+        const cuts = [segmentStart, segmentEnd, start, end]
+          .filter((point) => point > segmentStart && point < segmentEnd)
+          .sort((a, b) => a - b);
+        const points = [segmentStart, ...cuts, segmentEnd];
+        for (let i = 0; i < points.length - 1; i += 1) {
+          const piece = {
+            ...segment,
+            text: segment.text.slice(points[i] - segmentStart, points[i + 1] - segmentStart)
+          };
+          if (points[i] >= start && points[i + 1] <= end) {
+            change(piece);
+          }
+          next.push(piece);
+        }
+      });
+      partialSegments = mergeSegments(next);
+    }
+
+    function selectionHasStyle(start, end, key) {
+      let position = 0;
+      let found = false;
+      let all = true;
+      partialSegments.forEach((segment) => {
+        const segmentStart = position;
+        const segmentEnd = position + segment.text.length;
+        position = segmentEnd;
+        if (segmentEnd > start && segmentStart < end) {
+          found = true;
+          if (!segment[key]) all = false;
+        }
+      });
+      return found && all;
+    }
+
+    function generatePartialOutput(segments) {
+      let output = "";
+      const active = { color: null, bold: false, italic: false, underline: false };
+      segments.forEach((segment) => {
+        if (segment.color !== active.color) {
+          output += segment.color ? `<color=${segment.color}>` : "</color>";
+          active.color = segment.color;
+        }
+        [["bold", "b"], ["italic", "i"], ["underline", "u"]].forEach(([key, tag]) => {
+          if (segment[key] !== active[key]) {
+            output += segment[key] ? `<${tag}>` : `</${tag}>`;
+            active[key] = segment[key];
+          }
+        });
+        output += escapeRichText(segment.text);
+      });
+      return output;
+    }
+
+    function withSelection(action) {
+      const input = elements.sourceText;
+      const start = input.selectionStart ?? 0;
+      const end = input.selectionEnd ?? 0;
+      if (start === end) {
+        setStatus(elements.partialStatus, "先に部屋名の文字を選択してください。", "danger");
+        input.focus();
+        return;
+      }
+      syncPartialSegments(input.value);
+      action(start, end);
+      elements.partialStatus.textContent = "";
+      render();
+      input.focus();
+      input.setSelectionRange(start, end);
+    }
+
+    function renderPartialTools() {
+      const fragment = document.createDocumentFragment();
+      NAMED_COLORS.forEach(([name, label, hex]) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "partial-button";
+        button.innerHTML = `<span class="partial-swatch" style="background:${hex}"></span>${label}`;
+        button.addEventListener("click", () => {
+          withSelection((start, end) => {
+            applyToSelection(start, end, (piece) => {
+              piece.color = name;
+              piece.previewColor = hex;
+            });
+          });
+        });
+        fragment.appendChild(button);
+      });
+
+      const paletteButton = document.createElement("button");
+      paletteButton.type = "button";
+      paletteButton.className = "partial-button";
+      paletteButton.textContent = "🎨 文字色の色";
+      paletteButton.addEventListener("click", () => {
+        const hex = normalizeHex(elements.startHex.value) ?? "#FFFFFF";
+        withSelection((start, end) => {
+          applyToSelection(start, end, (piece) => {
+            piece.color = hex;
+            piece.previewColor = hex;
+          });
+        });
+      });
+      fragment.appendChild(paletteButton);
+
+      const noneButton = document.createElement("button");
+      noneButton.type = "button";
+      noneButton.className = "partial-button";
+      noneButton.textContent = "色なし";
+      noneButton.addEventListener("click", () => {
+        withSelection((start, end) => {
+          applyToSelection(start, end, (piece) => {
+            piece.color = null;
+            piece.previewColor = null;
+          });
+        });
+      });
+      fragment.appendChild(noneButton);
+
+      elements.partialColorTools.appendChild(fragment);
     }
 
     function render() {
@@ -1070,7 +1303,9 @@
     }
 
     function renderModeControls(mode) {
-      elements.colorSettings.classList.toggle("hidden", mode !== "single");
+      elements.colorSettings.classList.toggle("hidden", mode !== "single" && mode !== "partial");
+      elements.partialSettings.classList.toggle("hidden", mode !== "partial");
+      elements.extraSettings.classList.toggle("hidden", mode === "partial");
     }
 
     function renderPreview(state) {
@@ -1087,6 +1322,23 @@
 
       if (state.mode === "single") {
         preview.style.color = state.startColor;
+      }
+
+      if (state.mode === "partial") {
+        syncPartialSegments(state.text);
+        preview.textContent = "";
+        if (!partialSegments.length) {
+          preview.textContent = "プレビュー";
+        }
+        partialSegments.forEach((segment) => {
+          const span = document.createElement("span");
+          span.textContent = segment.text;
+          if (segment.previewColor) span.style.color = segment.previewColor;
+          span.style.fontWeight = segment.bold ? "800" : "400";
+          span.style.fontStyle = segment.italic ? "italic" : "normal";
+          span.style.textDecoration = segment.underline ? "underline" : "none";
+          preview.appendChild(span);
+        });
       }
 
     }
@@ -1241,6 +1493,25 @@
         render();
       });
 
+      $$("[data-partial-style]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const key = button.dataset.partialStyle;
+          withSelection((start, end) => {
+            const nextValue = !selectionHasStyle(start, end, key);
+            applyToSelection(start, end, (piece) => {
+              piece[key] = nextValue;
+            });
+          });
+        });
+      });
+
+      elements.partialClearButton.addEventListener("click", () => {
+        partialSegments = elements.sourceText.value
+          ? [plainSegment(elements.sourceText.value)]
+          : [];
+        render();
+      });
+
       elements.copyButton.addEventListener("click", copyOutput);
       elements.resetButton.addEventListener("click", () => {
         applyState(DEFAULT_STATE);
@@ -1249,6 +1520,7 @@
     }
 
     renderPresets();
+    renderPartialTools();
     attachEvents();
     setPickerColor("start", DEFAULT_STATE.startColor);
     applyState(DEFAULT_STATE);
