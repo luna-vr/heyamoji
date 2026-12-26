@@ -665,25 +665,10 @@
       </div>
 
       <div class="section">
-        <h3 class="section-title">装飾方法</h3>
-        <div class="mode-list">
-          <label class="choice">
-            <input type="radio" name="colorMode" value="none" checked>
-            装飾なし
-          </label>
-          <label class="choice">
-            <input type="radio" name="colorMode" value="single">
-            単色
-          </label>
-          <label class="choice">
-            <input type="radio" name="colorMode" value="partial">
-            部分装飾
-          </label>
-        </div>
-        <p class="mode-note">※ひまり旅館の部屋名は40文字制限です。単色は色タグの分だけ長くなります（プリセットの色名なら11〜14文字分、カラーコードなら15文字分）。太字・斜体・下線を重ねると、その分だけ短くなります。</p>
+        <p class="mode-note">※ひまり旅館の部屋名は40文字制限です。部屋名の文字を選択してから色やプリセットを選ぶと、その部分だけに装飾が付きます。選択していないときは部屋名全体に付きます。</p>
       </div>
 
-      <div class="section hidden" id="colorSettings">
+      <div class="section" id="colorSettings">
         <div class="color-grid">
           <div class="color-field">
             <label class="field-label">文字色</label>
@@ -718,19 +703,6 @@
         </div>
       </div>
 
-      <div class="section hidden" id="partialSettings">
-        <h3 class="section-title">部分装飾</h3>
-        <p class="mode-note">部屋名の文字を選択してから、下のボタンを押すと選択した部分だけに装飾が付きます。色は上の「文字色」で選んだ色も使えます。部屋名を書き換えると部分装飾はリセットされます。</p>
-        <div class="partial-tools" id="partialColorTools"></div>
-        <div class="partial-tools">
-          <button class="partial-button" type="button" data-partial-style="bold"><b>太字</b></button>
-          <button class="partial-button" type="button" data-partial-style="italic"><i>斜体</i></button>
-          <button class="partial-button" type="button" data-partial-style="underline"><u>下線</u></button>
-          <button class="partial-button" type="button" id="partialClearButton">装飾を全部消す</button>
-        </div>
-        <div id="partialStatus" class="status-message" aria-live="polite"></div>
-      </div>
-
       <div class="section" id="extraSettings">
         <h3 class="section-title">追加装飾</h3>
         <div class="option-list">
@@ -746,6 +718,7 @@
             <input id="underlineOption" type="checkbox">
             下線
           </label>
+          <button class="partial-button" type="button" id="clearDecorationButton">装飾を消す</button>
         </div>
       </div>
 
@@ -837,15 +810,10 @@
       startHueValue: $("#startHueValue"),
       startSatValue: $("#startSatValue"),
       startLightValue: $("#startLightValue"),
-      colorSettings: $("#colorSettings"),
-      partialSettings: $("#partialSettings"),
-      partialColorTools: $("#partialColorTools"),
-      partialStatus: $("#partialStatus"),
-      partialClearButton: $("#partialClearButton"),
-      extraSettings: $("#extraSettings"),
       boldOption: $("#boldOption"),
       italicOption: $("#italicOption"),
       underlineOption: $("#underlineOption"),
+      clearDecorationButton: $("#clearDecorationButton"),
       presetList: $("#presetList"),
       copyButton: $("#copyButton"),
       resetButton: $("#resetButton"),
@@ -858,18 +826,14 @@
       limitToast: $("#limitToast")
     };
 
-    const DEFAULT_STATE = {
-      text: "初心者歓迎",
-      mode: "none",
-      startColor: "#FF4F9A",
-      colorName: null,
-      bold: false,
-      italic: false,
-      underline: false
-    };
+    const DEFAULT_TEXT = "初心者歓迎";
+    const DEFAULT_COLOR = "#FF4F9A";
 
-    // プリセットは色名（<color=red>など）で登録し、生成コードを短くする。
-    // startColorはプレビュー表示用の色。
+    /*
+     * プリセットは色名（<color=red>など）で登録し、生成コードを短くする。
+     * startColorはプレビュー表示用の色。
+     * セクシーだけ色名にないピンクのためカラーコード登録。
+     */
     const PRESETS = [
       ["red", "🔴 レッド", "red", "#FF0000"],
       ["orange", "🟠 オレンジ", "orange", "#FFA500"],
@@ -886,7 +850,6 @@
     ].map(([id, label, colorName, startColor, bold = false, italic = false]) => ({
       id,
       label,
-      mode: "single",
       colorName,
       startColor,
       bold,
@@ -894,254 +857,25 @@
       underline: false
     }));
 
-    const MODE_GENERATORS = {
-      none: (text) => text,
-      single: (text, state) =>
-        wrapColor(text, state.colorName ?? state.startColor, state.underline)
-    };
-
-    // プリセットで選んだ色名。ピッカーを手で動かしたら解除してカラーコードに戻す。
-    let selectedColorName = null;
-
-    function getState() {
-      return {
-        text: elements.sourceText.value,
-        mode: $('input[name="colorMode"]:checked').value,
-        startColor: normalizeHex(elements.startHex.value) ?? "#FFFFFF",
-        colorName: selectedColorName,
-        bold: elements.boldOption.checked,
-        italic: elements.italicOption.checked,
-        underline: elements.underlineOption.checked
-      };
-    }
-
-    function applyState(state) {
-      elements.sourceText.value = state.text ?? elements.sourceText.value;
-      setMode(state.mode);
-      selectedColorName = state.colorName ?? null;
-      setPickerColor("start", state.startColor);
-      elements.boldOption.checked = Boolean(state.bold);
-      elements.italicOption.checked = Boolean(state.italic);
-      elements.underlineOption.checked = Boolean(state.underline);
-      render();
-    }
-
-    function setMode(mode) {
-      const input = $(`input[name="colorMode"][value="${mode}"]`);
-      if (input) input.checked = true;
-    }
-
-    function setPickerColor(prefix, value) {
-      const normalized = normalizeHex(value);
-      if (!normalized) return;
-
-      const { h, s, l } = hexToHsl(normalized);
-      const hue = elements[`${prefix}Hue`];
-      const sat = elements[`${prefix}Sat`];
-      const light = elements[`${prefix}Light`];
-      const hex = elements[`${prefix}Hex`];
-
-      hue.value = Math.round(h);
-      sat.value = Math.round(s);
-      light.value = Math.round(l);
-      hex.value = normalized;
-
-      updatePickerVisuals(prefix);
-    }
-
-    function updatePickerVisuals(prefix) {
-      const hue = Number(elements[`${prefix}Hue`].value);
-      const sat = Number(elements[`${prefix}Sat`].value);
-      const light = Number(elements[`${prefix}Light`].value);
-      const hex = hslToHex(hue, sat, light);
-
-      elements[`${prefix}Hex`].value = hex;
-      elements[`${prefix}Swatch`].style.background = hex;
-      if (elements[`${prefix}ColorInput`]) {
-        elements[`${prefix}ColorInput`].value = hex.toLowerCase();
-      }
-      elements[`${prefix}HueValue`].textContent = `${hue}°`;
-      elements[`${prefix}SatValue`].textContent = `${sat}%`;
-      elements[`${prefix}LightValue`].textContent = `${light}%`;
-
-      const satSlider = elements[`${prefix}Sat`];
-      const lightSlider = elements[`${prefix}Light`];
-
-      satSlider.style.background =
-        `linear-gradient(90deg, hsl(${hue}, 0%, ${light}%), hsl(${hue}, 100%, ${light}%))`;
-
-      lightSlider.style.background =
-        `linear-gradient(90deg, #000000, hsl(${hue}, ${sat}%, 50%), #ffffff)`;
-    }
-
-    function normalizeHex(value) {
-      let hex = String(value).trim();
-      if (!hex.startsWith("#")) hex = `#${hex}`;
-
-      if (/^#[0-9a-fA-F]{3}$/.test(hex)) {
-        hex = `#${hex[1]}${hex[1]}${hex[2]}${hex[2]}${hex[3]}${hex[3]}`;
-      }
-
-      return /^#[0-9a-fA-F]{6}$/.test(hex) ? hex.toUpperCase() : null;
-    }
-
-    function hexToRgb(hex) {
-      const normalized = normalizeHex(hex) ?? "#FFFFFF";
-      return {
-        r: parseInt(normalized.slice(1, 3), 16),
-        g: parseInt(normalized.slice(3, 5), 16),
-        b: parseInt(normalized.slice(5, 7), 16)
-      };
-    }
-
-    function hexToHsl(hex) {
-      const { r, g, b } = hexToRgb(hex);
-      const red = r / 255;
-      const green = g / 255;
-      const blue = b / 255;
-      const max = Math.max(red, green, blue);
-      const min = Math.min(red, green, blue);
-      const delta = max - min;
-
-      let h = 0;
-      let s = 0;
-      const l = (max + min) / 2;
-
-      if (delta !== 0) {
-        s = delta / (1 - Math.abs(2 * l - 1));
-
-        if (max === red) {
-          h = 60 * (((green - blue) / delta) % 6);
-        } else if (max === green) {
-          h = 60 * ((blue - red) / delta + 2);
-        } else {
-          h = 60 * ((red - green) / delta + 4);
-        }
-      }
-
-      if (h < 0) h += 360;
-
-      return {
-        h,
-        s: s * 100,
-        l: l * 100
-      };
-    }
-
-    function rgbToHex(r, g, b) {
-      const toHex = (value) =>
-        Math.round(Math.max(0, Math.min(255, value)))
-          .toString(16)
-          .padStart(2, "0");
-
-      return `#${toHex(r)}${toHex(g)}${toHex(b)}`.toUpperCase();
-    }
-
-
-    function hslToHex(h, s, l) {
-      s /= 100;
-      l /= 100;
-
-      const chroma = (1 - Math.abs(2 * l - 1)) * s;
-      const section = h / 60;
-      const x = chroma * (1 - Math.abs((section % 2) - 1));
-      const match = l - chroma / 2;
-
-      const channels =
-        section < 1 ? [chroma, x, 0] :
-        section < 2 ? [x, chroma, 0] :
-        section < 3 ? [0, chroma, x] :
-        section < 4 ? [0, x, chroma] :
-        section < 5 ? [x, 0, chroma] :
-                      [chroma, 0, x];
-
-      return rgbToHex(
-        (channels[0] + match) * 255,
-        (channels[1] + match) * 255,
-        (channels[2] + match) * 255
-      );
-    }
-
-    function escapeRichText(text) {
-      return String(text)
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;");
-    }
-
     /*
-     * ひまり旅館の部屋名では閉じタグが不要なため付けない。
-     * 40文字制限の中で使える文字数を増やすための仕様。
-     */
-    function wrapTag(text, tag) {
-      return `<${tag}>${text}`;
-    }
-
-    function wrapColor(text, color, underline) {
-      const content = underline ? wrapTag(text, "u") : text;
-      return `<color=${color}>${content}`;
-    }
-
-
-    function applyTextStyles(text, state) {
-      let result = text;
-
-      /*
-       * 単色では下線をcolorタグの内側へ入れる。
-       * 装飾なしでは、文字数を抑えるため
-       * 下線タグを全体の外側へ1回だけ付ける。
-       */
-      if (state.underline && state.mode !== "single") {
-        result = wrapTag(result, "u");
-      }
-
-      if (state.italic) {
-        result = wrapTag(result, "i");
-      }
-
-      if (state.bold) {
-        result = wrapTag(result, "b");
-      }
-
-      return result;
-    }
-
-    function generateOutput(state) {
-      if (state.mode === "partial") {
-        syncPartialSegments(state.text);
-        return generatePartialOutput(partialSegments);
-      }
-      const safeText = escapeRichText(state.text);
-      const generator = MODE_GENERATORS[state.mode] ?? MODE_GENERATORS.none;
-      return applyTextStyles(generator(safeText, state), state);
-    }
-
-    /*
-     * 部分装飾: 部屋名を装飾付きの区間（セグメント）に分けて保持する。
-     * 生成時は装飾が変わる境目にだけタグを出し、最後の閉じタグは付けない。
+     * 装飾は部屋名を区間（セグメント）に分けて保持する。
+     * 文字が選択されていれば選択範囲だけに、選択されていなければ
+     * 全体選択と同じとして部屋名全体に装飾を適用する。
+     * 生成時は装飾が変わる境目にだけタグを出し、最後の閉じタグは付けない
+     * （ひまり旅館では不要で、40文字制限の節約になる）。
      * 色は次の<color>タグで上書きされるため、色の切り替えに閉じタグは不要。
      * 色を消して通常色に戻す場合だけ</color>が必要。
      */
-    const NAMED_COLORS = [
-      ["red", "レッド", "#FF0000"],
-      ["orange", "オレンジ", "#FFA500"],
-      ["yellow", "イエロー", "#FFFF00"],
-      ["green", "グリーン", "#00FF00"],
-      ["blue", "ブルー", "#0000FF"],
-      ["purple", "パープル", "#800080"],
-      ["white", "ホワイト", "#FFFFFF"],
-      ["black", "ブラック", "#000000"]
-    ];
-
-    let partialSegments = [];
+    let segments = [];
+    let lastSelection = null;
 
     function plainSegment(text) {
       return { text, color: null, previewColor: null, bold: false, italic: false, underline: false };
     }
 
-    function syncPartialSegments(text) {
-      if (partialSegments.map((segment) => segment.text).join("") !== text) {
-        partialSegments = text ? [plainSegment(text)] : [];
+    function syncSegments(text) {
+      if (segments.map((segment) => segment.text).join("") !== text) {
+        segments = text ? [plainSegment(text)] : [];
       }
     }
 
@@ -1149,9 +883,9 @@
       return [segment.color, segment.bold, segment.italic, segment.underline].join("|");
     }
 
-    function mergeSegments(segments) {
+    function mergeSegments(list) {
       const merged = [];
-      segments.forEach((segment) => {
+      list.forEach((segment) => {
         if (!segment.text) return;
         const last = merged[merged.length - 1];
         if (last && segmentStyleKey(last) === segmentStyleKey(segment)) {
@@ -1163,15 +897,15 @@
       return merged;
     }
 
-    // 選択範囲 [start, end) に変更関数を適用する
-    function applyToSelection(start, end, change) {
+    // 範囲 [start, end) に変更関数を適用する
+    function applyToRange(start, end, change) {
       const next = [];
       let position = 0;
-      partialSegments.forEach((segment) => {
+      segments.forEach((segment) => {
         const segmentStart = position;
         const segmentEnd = position + segment.text.length;
         position = segmentEnd;
-        const cuts = [segmentStart, segmentEnd, start, end]
+        const cuts = [start, end]
           .filter((point) => point > segmentStart && point < segmentEnd)
           .sort((a, b) => a - b);
         const points = [segmentStart, ...cuts, segmentEnd];
@@ -1186,14 +920,27 @@
           next.push(piece);
         }
       });
-      partialSegments = mergeSegments(next);
+      segments = mergeSegments(next);
     }
 
-    function selectionHasStyle(start, end, key) {
+    // 選択範囲があればそれ、なければ全体
+    function targetRange() {
+      const length = elements.sourceText.value.length;
+      if (
+        lastSelection &&
+        lastSelection.start < lastSelection.end &&
+        lastSelection.end <= length
+      ) {
+        return lastSelection;
+      }
+      return { start: 0, end: length };
+    }
+
+    function rangeHasStyle(start, end, key) {
       let position = 0;
       let found = false;
       let all = true;
-      partialSegments.forEach((segment) => {
+      segments.forEach((segment) => {
         const segmentStart = position;
         const segmentEnd = position + segment.text.length;
         position = segmentEnd;
@@ -1205,7 +952,14 @@
       return found && all;
     }
 
-    function generatePartialOutput(segments) {
+    function escapeRichText(text) {
+      return String(text)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;");
+    }
+
+    function generateOutput() {
       let output = "";
       const active = { color: null, bold: false, italic: false, underline: false };
       segments.forEach((segment) => {
@@ -1224,123 +978,144 @@
       return output;
     }
 
-    function withSelection(action) {
-      const input = elements.sourceText;
-      const start = input.selectionStart ?? 0;
-      const end = input.selectionEnd ?? 0;
-      if (start === end) {
-        setStatus(elements.partialStatus, "先に部屋名の文字を選択してください。", "danger");
-        input.focus();
-        return;
+    function normalizeHex(value) {
+      let hex = String(value).trim();
+      if (!hex.startsWith("#")) hex = `#${hex}`;
+      if (/^#[0-9a-fA-F]{3}$/.test(hex)) {
+        hex = `#${[...hex.slice(1)].map((char) => char + char).join("")}`;
       }
-      syncPartialSegments(input.value);
-      action(start, end);
-      elements.partialStatus.textContent = "";
-      render();
-      input.focus();
-      input.setSelectionRange(start, end);
+      return /^#[0-9a-fA-F]{6}$/.test(hex) ? hex.toUpperCase() : null;
     }
 
-    function renderPartialTools() {
-      const fragment = document.createDocumentFragment();
-      NAMED_COLORS.forEach(([name, label, hex]) => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "partial-button";
-        button.innerHTML = `<span class="partial-swatch" style="background:${hex}"></span>${label}`;
-        button.addEventListener("click", () => {
-          withSelection((start, end) => {
-            applyToSelection(start, end, (piece) => {
-              piece.color = name;
-              piece.previewColor = hex;
-            });
-          });
-        });
-        fragment.appendChild(button);
-      });
+    function hexToHsl(hex) {
+      const value = normalizeHex(hex) ?? "#FFFFFF";
+      const red = parseInt(value.slice(1, 3), 16) / 255;
+      const green = parseInt(value.slice(3, 5), 16) / 255;
+      const blue = parseInt(value.slice(5, 7), 16) / 255;
+      const max = Math.max(red, green, blue);
+      const min = Math.min(red, green, blue);
+      const delta = max - min;
+      let h = 0;
+      let s = 0;
+      const l = (max + min) / 2;
+      if (delta !== 0) {
+        s = delta / (1 - Math.abs(2 * l - 1));
+        if (max === red) {
+          h = 60 * (((green - blue) / delta) % 6);
+        } else if (max === green) {
+          h = 60 * ((blue - red) / delta + 2);
+        } else {
+          h = 60 * ((red - green) / delta + 4);
+        }
+      }
+      if (h < 0) h += 360;
+      return { h, s: s * 100, l: l * 100 };
+    }
 
-      const paletteButton = document.createElement("button");
-      paletteButton.type = "button";
-      paletteButton.className = "partial-button";
-      paletteButton.textContent = "🎨 文字色の色";
-      paletteButton.addEventListener("click", () => {
-        const hex = normalizeHex(elements.startHex.value) ?? "#FFFFFF";
-        withSelection((start, end) => {
-          applyToSelection(start, end, (piece) => {
-            piece.color = hex;
-            piece.previewColor = hex;
-          });
-        });
-      });
-      fragment.appendChild(paletteButton);
+    function rgbToHex(r, g, b) {
+      const toHex = (value) =>
+        Math.round(Math.max(0, Math.min(255, value)))
+          .toString(16)
+          .padStart(2, "0");
+      return `#${toHex(r)}${toHex(g)}${toHex(b)}`.toUpperCase();
+    }
 
-      const noneButton = document.createElement("button");
-      noneButton.type = "button";
-      noneButton.className = "partial-button";
-      noneButton.textContent = "色なし";
-      noneButton.addEventListener("click", () => {
-        withSelection((start, end) => {
-          applyToSelection(start, end, (piece) => {
-            piece.color = null;
-            piece.previewColor = null;
-          });
-        });
-      });
-      fragment.appendChild(noneButton);
+    function hslToHex(h, s, l) {
+      s /= 100;
+      l /= 100;
+      const chroma = (1 - Math.abs(2 * l - 1)) * s;
+      const section = h / 60;
+      const x = chroma * (1 - Math.abs((section % 2) - 1));
+      const match = l - chroma / 2;
+      const channels =
+        section < 1 ? [chroma, x, 0] :
+        section < 2 ? [x, chroma, 0] :
+        section < 3 ? [0, chroma, x] :
+        section < 4 ? [0, x, chroma] :
+        section < 5 ? [x, 0, chroma] :
+                      [chroma, 0, x];
+      return rgbToHex(
+        (channels[0] + match) * 255,
+        (channels[1] + match) * 255,
+        (channels[2] + match) * 255
+      );
+    }
 
-      elements.partialColorTools.appendChild(fragment);
+    function setPickerColor(value) {
+      const normalized = normalizeHex(value);
+      if (!normalized) return;
+      const { h, s, l } = hexToHsl(normalized);
+      elements.startHue.value = Math.round(h);
+      elements.startSat.value = Math.round(s);
+      elements.startLight.value = Math.round(l);
+      elements.startHex.value = normalized;
+      updatePickerVisuals();
+    }
+
+    function updatePickerVisuals() {
+      const hue = Number(elements.startHue.value);
+      const sat = Number(elements.startSat.value);
+      const light = Number(elements.startLight.value);
+      const hex = hslToHex(hue, sat, light);
+      elements.startHex.value = hex;
+      elements.startSwatch.style.background = hex;
+      elements.startColorInput.value = hex.toLowerCase();
+      elements.startHueValue.textContent = `${hue}°`;
+      elements.startSatValue.textContent = `${sat}%`;
+      elements.startLightValue.textContent = `${light}%`;
+      elements.startSat.style.background =
+        `linear-gradient(90deg, hsl(${hue}, 0%, ${light}%), hsl(${hue}, 100%, ${light}%))`;
+      elements.startLight.style.background =
+        `linear-gradient(90deg, #000000, hsl(${hue}, ${sat}%, 50%), #ffffff)`;
+    }
+
+    function currentPickerHex() {
+      return normalizeHex(elements.startHex.value) ?? "#FFFFFF";
+    }
+
+    function setStatus(element, message, type = "") {
+      element.textContent = message;
+      element.className = `status-message ${type}`.trim();
+    }
+
+    function clearStatus() {
+      elements.copyStatus.textContent = "";
+      elements.copyStatus.className = "status-message";
     }
 
     function render() {
-      const state = getState();
-      const output = generateOutput(state);
-
+      syncSegments(elements.sourceText.value);
+      const output = generateOutput();
       elements.resultText.value = output;
-      renderPreview(state);
-      renderModeControls(state.mode);
-      renderCounters(state.text, output);
+      renderPreview();
+      renderCounters(elements.sourceText.value, output);
+      updateStyleCheckboxes();
       clearStatus();
     }
 
-    function renderModeControls(mode) {
-      elements.colorSettings.classList.toggle("hidden", mode !== "single" && mode !== "partial");
-      elements.partialSettings.classList.toggle("hidden", mode !== "partial");
-      elements.extraSettings.classList.toggle("hidden", mode === "partial");
+    function renderPreview() {
+      const preview = elements.previewText;
+      preview.textContent = "";
+      if (!segments.length) {
+        preview.textContent = "プレビュー";
+        return;
+      }
+      segments.forEach((segment) => {
+        const span = document.createElement("span");
+        span.textContent = segment.text;
+        if (segment.previewColor) span.style.color = segment.previewColor;
+        span.style.fontWeight = segment.bold ? "800" : "400";
+        span.style.fontStyle = segment.italic ? "italic" : "normal";
+        span.style.textDecoration = segment.underline ? "underline" : "none";
+        preview.appendChild(span);
+      });
     }
 
-    function renderPreview(state) {
-      const preview = elements.previewText;
-      preview.textContent = state.text || "プレビュー";
-      preview.style.fontWeight = state.bold ? "800" : "400";
-      preview.style.fontStyle = state.italic ? "italic" : "normal";
-      preview.style.textDecoration = state.underline ? "underline" : "none";
-      preview.style.color = "";
-      preview.style.backgroundImage = "";
-      preview.style.webkitBackgroundClip = "";
-      preview.style.backgroundClip = "";
-      preview.style.webkitTextFillColor = "";
-
-      if (state.mode === "single") {
-        preview.style.color = state.startColor;
-      }
-
-      if (state.mode === "partial") {
-        syncPartialSegments(state.text);
-        preview.textContent = "";
-        if (!partialSegments.length) {
-          preview.textContent = "プレビュー";
-        }
-        partialSegments.forEach((segment) => {
-          const span = document.createElement("span");
-          span.textContent = segment.text;
-          if (segment.previewColor) span.style.color = segment.previewColor;
-          span.style.fontWeight = segment.bold ? "800" : "400";
-          span.style.fontStyle = segment.italic ? "italic" : "normal";
-          span.style.textDecoration = segment.underline ? "underline" : "none";
-          preview.appendChild(span);
-        });
-      }
-
+    function updateStyleCheckboxes() {
+      const { start, end } = targetRange();
+      elements.boldOption.checked = rangeHasStyle(start, end, "bold");
+      elements.italicOption.checked = rangeHasStyle(start, end, "italic");
+      elements.underlineOption.checked = rangeHasStyle(start, end, "underline");
     }
 
     let wasOverLimit = false;
@@ -1362,14 +1137,10 @@
       const generatedLength = Array.from(output).length;
       const tagCount = (output.match(/<\/?[^>]+>/g) ?? []).length;
       const limit = 40;
-      const remaining = limit - generatedLength;
-
       elements.visibleCount.textContent = visibleLength;
       elements.generatedCount.textContent = generatedLength;
       elements.tagCount.textContent = tagCount;
-
       elements.lengthWarning.textContent = "";
-
       if (generatedLength > limit) {
         if (!wasOverLimit) {
           showLimitToast(generatedLength, limit);
@@ -1388,142 +1159,172 @@
       }
     }
 
+    function restoreSelection() {
+      if (lastSelection && lastSelection.start < lastSelection.end) {
+        elements.sourceText.focus();
+        elements.sourceText.setSelectionRange(lastSelection.start, lastSelection.end);
+      }
+    }
+
+    function applyColorToTarget(color, previewColor) {
+      syncSegments(elements.sourceText.value);
+      const { start, end } = targetRange();
+      if (start === end) return;
+      applyToRange(start, end, (piece) => {
+        piece.color = color;
+        piece.previewColor = previewColor;
+      });
+      render();
+    }
+
+    function applyPreset(preset) {
+      setPickerColor(preset.startColor);
+      syncSegments(elements.sourceText.value);
+      const { start, end } = targetRange();
+      if (start !== end) {
+        applyToRange(start, end, (piece) => {
+          piece.color = preset.colorName ?? currentPickerHex();
+          piece.previewColor = preset.startColor;
+          piece.bold = preset.bold;
+          piece.italic = preset.italic;
+          piece.underline = preset.underline;
+        });
+      }
+      render();
+      restoreSelection();
+    }
+
     function renderPresets() {
       const fragment = document.createDocumentFragment();
-
       PRESETS.forEach((preset) => {
         const button = document.createElement("button");
         button.type = "button";
         button.className = "preset-button";
         button.textContent = preset.label;
-        button.addEventListener("click", () => {
-          applyState({ ...getState(), ...preset });
-        });
+        button.addEventListener("click", () => applyPreset(preset));
         fragment.appendChild(button);
       });
-
       elements.presetList.appendChild(fragment);
     }
 
     async function copyOutput() {
       const text = elements.resultText.value;
-
       if (!text) {
         setStatus(elements.copyStatus, "コピーする文字列がありません。", "danger");
         return;
       }
-
       try {
         await navigator.clipboard.writeText(text);
         setStatus(elements.copyStatus, "コピーしました。", "success");
       } catch {
         elements.resultText.focus();
         elements.resultText.select();
-
-        const copied = document.execCommand("copy");
         setStatus(
           elements.copyStatus,
-          copied
-            ? "コピーしました。"
-            : "自動コピーに失敗しました。手動でコピーしてください。",
-          copied ? "success" : "danger"
+          "自動コピーできませんでした。選択した文字列をコピーしてください。",
+          "danger"
         );
       }
     }
 
-    function setStatus(element, message, type) {
-      element.textContent = message;
-      element.className = `status-message status-${type}`;
-    }
-
-    function clearStatus() {
-      elements.copyStatus.textContent = "";
-      elements.copyStatus.className = "status-message";
-    }
-
-    function bindInlinePicker(prefix) {
-      const hue = elements[`${prefix}Hue`];
-      const sat = elements[`${prefix}Sat`];
-      const light = elements[`${prefix}Light`];
-      const hex = elements[`${prefix}Hex`];
-
-      [hue, sat, light].forEach((input) => {
-        input.addEventListener("input", () => {
-          selectedColorName = null;
-          updatePickerVisuals(prefix);
-          render();
-        });
-      });
-
-      hex.addEventListener("input", () => {
-        selectedColorName = null;
-        const normalized = normalizeHex(hex.value);
-        hex.setAttribute("aria-invalid", String(!normalized));
-
-        if (normalized) {
-          setPickerColor(prefix, normalized);
-          render();
-        }
-      });
-
-      hex.addEventListener("blur", () => {
-        const normalized = normalizeHex(hex.value);
-
-        if (normalized) {
-          setPickerColor(prefix, normalized);
-        } else {
-          updatePickerVisuals(prefix);
-        }
-
-        hex.setAttribute("aria-invalid", "false");
-      });
+    function trackSelection() {
+      if (document.activeElement !== elements.sourceText) return;
+      const start = elements.sourceText.selectionStart ?? 0;
+      const end = elements.sourceText.selectionEnd ?? 0;
+      lastSelection = start < end ? { start, end } : null;
+      updateStyleCheckboxes();
     }
 
     function attachEvents() {
-      elements.sourceText.addEventListener("input", render);
-
-      $$('input[name="colorMode"], #boldOption, #italicOption, #underlineOption')
-        .forEach((input) => input.addEventListener("change", render));
-
-      bindInlinePicker("start");
-
-      elements.startColorInput.addEventListener("input", () => {
-        selectedColorName = null;
-        setPickerColor("start", elements.startColorInput.value);
+      elements.sourceText.addEventListener("input", () => {
+        lastSelection = null;
         render();
       });
+      ["select", "keyup", "click", "focus"].forEach((eventName) => {
+        elements.sourceText.addEventListener(eventName, trackSelection);
+      });
+      document.addEventListener("selectionchange", trackSelection);
 
-      $$("[data-partial-style]").forEach((button) => {
-        button.addEventListener("click", () => {
-          const key = button.dataset.partialStyle;
-          withSelection((start, end) => {
-            const nextValue = !selectionHasStyle(start, end, key);
-            applyToSelection(start, end, (piece) => {
-              piece[key] = nextValue;
-            });
-          });
+      [elements.startHue, elements.startSat, elements.startLight].forEach((input) => {
+        input.addEventListener("input", () => {
+          updatePickerVisuals();
+          applyColorToTarget(currentPickerHex(), currentPickerHex());
         });
       });
 
-      elements.partialClearButton.addEventListener("click", () => {
-        partialSegments = elements.sourceText.value
-          ? [plainSegment(elements.sourceText.value)]
-          : [];
+      elements.startHex.addEventListener("input", () => {
+        const normalized = normalizeHex(elements.startHex.value);
+        elements.startHex.setAttribute("aria-invalid", String(!normalized));
+        if (normalized) {
+          setPickerColor(normalized);
+          applyColorToTarget(normalized, normalized);
+        }
+      });
+      elements.startHex.addEventListener("blur", () => {
+        const normalized = normalizeHex(elements.startHex.value);
+        if (normalized) {
+          setPickerColor(normalized);
+        } else {
+          updatePickerVisuals();
+        }
+        elements.startHex.setAttribute("aria-invalid", "false");
+      });
+
+      elements.startColorInput.addEventListener("input", () => {
+        setPickerColor(elements.startColorInput.value);
+        applyColorToTarget(currentPickerHex(), currentPickerHex());
+      });
+
+      [
+        [elements.boldOption, "bold"],
+        [elements.italicOption, "italic"],
+        [elements.underlineOption, "underline"]
+      ].forEach(([checkbox, key]) => {
+        checkbox.addEventListener("change", () => {
+          syncSegments(elements.sourceText.value);
+          const { start, end } = targetRange();
+          if (start !== end) {
+            applyToRange(start, end, (piece) => {
+              piece[key] = checkbox.checked;
+            });
+          }
+          render();
+          restoreSelection();
+        });
+      });
+
+      elements.clearDecorationButton.addEventListener("click", () => {
+        syncSegments(elements.sourceText.value);
+        const { start, end } = targetRange();
+        if (start !== end) {
+          applyToRange(start, end, (piece) => {
+            piece.color = null;
+            piece.previewColor = null;
+            piece.bold = false;
+            piece.italic = false;
+            piece.underline = false;
+          });
+        }
         render();
+        restoreSelection();
       });
 
       elements.copyButton.addEventListener("click", copyOutput);
       elements.resetButton.addEventListener("click", () => {
-        applyState(DEFAULT_STATE);
+        elements.sourceText.value = DEFAULT_TEXT;
+        lastSelection = null;
+        segments = [plainSegment(DEFAULT_TEXT)];
+        setPickerColor(DEFAULT_COLOR);
+        render();
         setStatus(elements.copyStatus, "初期設定に戻しました。", "success");
       });
     }
 
     renderPresets();
-    renderPartialTools();
     attachEvents();
-    setPickerColor("start", DEFAULT_STATE.startColor);
-    applyState(DEFAULT_STATE);
+    setPickerColor(DEFAULT_COLOR);
+    segments = [plainSegment(elements.sourceText.value)];
+    render();
   </script>
 </body>
 </html>
