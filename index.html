@@ -735,6 +735,32 @@
         <p class="mode-note">※ひまり旅館の部屋名は40文字制限です。部屋名の文字を選択してから色やプリセットを選ぶと、その部分だけに装飾が付きます。選択していないときは部屋名全体に付きます。</p>
       </div>
 
+      <div class="section" id="extraSettings">
+        <h3 class="section-title">追加装飾</h3>
+        <div class="option-list">
+          <label class="choice">
+            <input id="boldOption" type="checkbox">
+            太字
+          </label>
+          <label class="choice">
+            <input id="italicOption" type="checkbox">
+            斜体
+          </label>
+          <label class="choice">
+            <input id="underlineOption" type="checkbox">
+            下線
+          </label>
+          <button class="partial-button" type="button" id="clearDecorationButton">装飾を消す</button>
+          <button class="partial-button" type="button" id="undoButton">↩ 戻す</button>
+          <button class="partial-button" type="button" id="redoButton">↪ 進める</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3 class="section-title">プリセット</h3>
+        <div id="presetList" class="preset-list"></div>
+      </div>
+
       <div class="section" id="colorSettings">
         <div class="color-grid">
           <div class="color-field">
@@ -768,32 +794,6 @@
             </div>
           </div>
         </div>
-      </div>
-
-      <div class="section" id="extraSettings">
-        <h3 class="section-title">追加装飾</h3>
-        <div class="option-list">
-          <label class="choice">
-            <input id="boldOption" type="checkbox">
-            太字
-          </label>
-          <label class="choice">
-            <input id="italicOption" type="checkbox">
-            斜体
-          </label>
-          <label class="choice">
-            <input id="underlineOption" type="checkbox">
-            下線
-          </label>
-          <button class="partial-button" type="button" id="clearDecorationButton">装飾を消す</button>
-          <button class="partial-button" type="button" id="undoButton">↩ 戻す</button>
-          <button class="partial-button" type="button" id="redoButton">↪ 進める</button>
-        </div>
-      </div>
-
-      <div class="section">
-        <h3 class="section-title">プリセット</h3>
-        <div id="presetList" class="preset-list"></div>
       </div>
 
       <div class="section">
