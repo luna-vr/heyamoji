@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="VRChatワールド「ひまり旅館」の部屋名を装飾する無料ツール。40文字制限を確認しながら、文字色・グラデーション・レインボー・太字・斜体・下線の装飾タグを生成できます。">
+  <meta name="description" content="VRChatワールド「ひまり旅館」の部屋名を装飾する無料ツール。40文字制限を確認しながら、文字色・太字・斜体・下線の装飾タグを生成できます。">
   <link rel="canonical" href="https://heyamoji.vpop.site/">
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="へやもじ">
-  <meta property="og:description" content="「ひまり旅館」の部屋名専用。文字色・グラデーション・太字などの装飾タグを、40文字制限を確認しながら生成できる無料ツールです。">
+  <meta property="og:description" content="「ひまり旅館」の部屋名専用。文字色・太字などの装飾タグを、40文字制限を確認しながら生成できる無料ツールです。">
   <meta property="og:url" content="https://heyamoji.vpop.site/">
   <meta property="og:image" content="https://heyamoji.vpop.site/ogp.png">
   <meta property="og:image:width" content="1200">
@@ -248,7 +248,7 @@
 
     .color-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: minmax(0, 1fr);
       gap: 14px;
     }
 
@@ -596,7 +596,7 @@
       <div class="badge">ひまり旅館専用・非公式ツール</div>
       <h1 class="site-title">へやもじ</h1>
       <p class="site-description">
-        「ひまり旅館」の部屋名を入力し、色やグラデーションなどの装飾タグを生成できます。
+        「ひまり旅館」の部屋名を入力し、色などの装飾タグを生成できます。
         完成した文字列をコピーして、ひまり旅館の部屋名入力欄に貼り付けてください。
       </p>
     </div>
@@ -630,24 +630,16 @@
             <input type="radio" name="colorMode" value="single">
             単色
           </label>
-          <label class="choice">
-            <input type="radio" name="colorMode" value="gradient">
-            グラデーション
-          </label>
-          <label class="choice">
-            <input type="radio" name="colorMode" value="rainbow">
-            レインボー
-          </label>
         </div>
-        <p class="mode-note">※ひまり旅館の部屋名は40文字制限です。グラデーション・レインボーは、文字数によっては制限に収まらない場合があります。</p>
+        <p class="mode-note">※ひまり旅館の部屋名は40文字制限です。単色は色タグ15文字分が加わるため、部屋名は25文字までです。太字・斜体・下線を重ねると、その分だけ短くなります。</p>
       </div>
 
       <div class="section hidden" id="colorSettings">
         <div class="color-grid">
           <div class="color-field">
-            <label class="field-label">開始色</label>
+            <label class="field-label">文字色</label>
             <div class="inline-picker" data-picker="start">
-              <div id="startSwatch" class="color-swatch" aria-label="開始色のプレビュー"></div>
+              <div id="startSwatch" class="color-swatch" aria-label="文字色のプレビュー"></div>
 
               <div class="picker-controls">
                 <div class="slider-row">
@@ -668,36 +660,7 @@
                   <span id="startLightValue">65%</span>
                 </div>
 
-                <input id="startHex" class="hex-input" type="text" value="#FF4F9A" maxlength="7" aria-label="開始色のカラーコード">
-              </div>
-            </div>
-          </div>
-
-          <div class="color-field hidden" id="endColorField">
-            <label class="field-label">終了色</label>
-            <div class="inline-picker" data-picker="end">
-              <div id="endSwatch" class="color-swatch" aria-label="終了色のプレビュー"></div>
-
-              <div class="picker-controls">
-                <div class="slider-row">
-                  <span>色相</span>
-                  <input id="endHue" class="hue-slider" type="range" min="0" max="360" value="226">
-                  <span id="endHueValue">226°</span>
-                </div>
-
-                <div class="slider-row">
-                  <span>彩度</span>
-                  <input id="endSat" class="sat-slider" type="range" min="0" max="100" value="100">
-                  <span id="endSatValue">100%</span>
-                </div>
-
-                <div class="slider-row">
-                  <span>明度</span>
-                  <input id="endLight" class="light-slider" type="range" min="0" max="100" value="65">
-                  <span id="endLightValue">65%</span>
-                </div>
-
-                <input id="endHex" class="hex-input" type="text" value="#4F7CFF" maxlength="7" aria-label="終了色のカラーコード">
+                <input id="startHex" class="hex-input" type="text" value="#FF4F9A" maxlength="7" aria-label="文字色のカラーコード">
               </div>
             </div>
           </div>
@@ -809,16 +772,7 @@
       startHueValue: $("#startHueValue"),
       startSatValue: $("#startSatValue"),
       startLightValue: $("#startLightValue"),
-      endHex: $("#endHex"),
-      endSwatch: $("#endSwatch"),
-      endHue: $("#endHue"),
-      endSat: $("#endSat"),
-      endLight: $("#endLight"),
-      endHueValue: $("#endHueValue"),
-      endSatValue: $("#endSatValue"),
-      endLightValue: $("#endLightValue"),
       colorSettings: $("#colorSettings"),
-      endColorField: $("#endColorField"),
       boldOption: $("#boldOption"),
       italicOption: $("#italicOption"),
       underlineOption: $("#underlineOption"),
@@ -838,36 +792,34 @@
       text: "初心者歓迎",
       mode: "none",
       startColor: "#FF4F9A",
-      endColor: "#4F7CFF",
       bold: false,
       italic: false,
       underline: false
     };
 
     const PRESETS = [
-      ["pink", "🌸 ピンク", "single", "#FF69B4", "#FF69B4"],
-      ["blue", "💙 ブルー", "single", "#4DA6FF", "#4DA6FF"],
-      ["green", "💚 グリーン", "single", "#32CD32", "#32CD32"],
-      ["red", "❤️ レッド", "single", "#FF3B30", "#FF3B30"],
-      ["sunset", "🌅 サンセット", "gradient", "#FFB347", "#FF3B30"],
-      ["ocean", "🌊 オーシャン", "gradient", "#66E0FF", "#0066FF"],
-      ["sakura", "🌸 桜", "gradient", "#FF9ECF", "#FFFFFF"],
-      ["galaxy", "🌌 ギャラクシー", "gradient", "#B14CFF", "#315BFF", true],
-      ["gold", "🥇 ゴールド", "gradient", "#FFF4A3", "#C99200", true],
-      ["silver", "🥈 シルバー", "gradient", "#FFFFFF", "#9E9E9E", true],
-      ["neonBlue", "🔷 ネオンブルー", "gradient", "#7EFFFF", "#00B7FF", true],
-      ["neonPurple", "🟣 ネオンパープル", "gradient", "#F070FF", "#8A00FF", true],
-      ["neonGreen", "🟢 ネオングリーン", "gradient", "#B6FF7A", "#39FF14", true],
-      ["neonPink", "🩷 ネオンピンク", "gradient", "#FF8FE8", "#FF00B7", true],
-      ["beginner", "🟢 初心者歓迎", "single", "#32CD32", "#32CD32", true],
-      ["warning", "⚠️ 警戒色", "gradient", "#FFD400", "#000000", true],
-      ["danger", "🚫 危険", "gradient", "#FF3030", "#000000", true]
-    ].map(([id, label, mode, startColor, endColor, bold = false]) => ({
+      ["pink", "🌸 ピンク", "#FF69B4"],
+      ["blue", "💙 ブルー", "#4DA6FF"],
+      ["green", "💚 グリーン", "#32CD32"],
+      ["red", "❤️ レッド", "#FF3B30"],
+      ["sunset", "🌅 サンセット", "#FF7A45"],
+      ["ocean", "🌊 オーシャン", "#0090FF"],
+      ["sakura", "🌸 桜", "#FF9ECF"],
+      ["galaxy", "🌌 ギャラクシー", "#8A4CFF", true],
+      ["gold", "🥇 ゴールド", "#C99200", true],
+      ["silver", "🥈 シルバー", "#9E9E9E", true],
+      ["neonBlue", "🔷 ネオンブルー", "#00B7FF", true],
+      ["neonPurple", "🟣 ネオンパープル", "#B44CFF", true],
+      ["neonGreen", "🟢 ネオングリーン", "#39D353", true],
+      ["neonPink", "🩷 ネオンピンク", "#FF4FC3", true],
+      ["beginner", "🟢 初心者歓迎", "#32CD32", true],
+      ["warning", "⚠️ 警戒色", "#E6B800", true],
+      ["danger", "🚫 危険", "#FF3030", true]
+    ].map(([id, label, startColor, bold = false]) => ({
       id,
       label,
-      mode,
+      mode: "single",
       startColor,
-      endColor,
       bold,
       italic: false,
       underline: false
@@ -875,17 +827,7 @@
 
     const MODE_GENERATORS = {
       none: (text) => text,
-      single: (text, state) => wrapColor(text, state.startColor, state.underline),
-      gradient: (text, state) =>
-        colorizeCharacters(text, (index, total) => {
-          const ratio = total <= 1 ? 0 : index / (total - 1);
-          return interpolateColor(state.startColor, state.endColor, ratio);
-        }),
-      rainbow: (text, state) =>
-        colorizeCharacters(text, (index, total) => {
-          const hue = (index * 360) / Math.max(1, total);
-          return hslToHex(hue, 90, 58);
-        })
+      single: (text, state) => wrapColor(text, state.startColor, state.underline)
     };
 
     function getState() {
@@ -893,7 +835,6 @@
         text: elements.sourceText.value,
         mode: $('input[name="colorMode"]:checked').value,
         startColor: normalizeHex(elements.startHex.value) ?? "#FFFFFF",
-        endColor: normalizeHex(elements.endHex.value) ?? "#FFFFFF",
         bold: elements.boldOption.checked,
         italic: elements.italicOption.checked,
         underline: elements.underlineOption.checked
@@ -904,7 +845,6 @@
       elements.sourceText.value = state.text ?? elements.sourceText.value;
       setMode(state.mode);
       setPickerColor("start", state.startColor);
-      setPickerColor("end", state.endColor);
       elements.boldOption.checked = Boolean(state.bold);
       elements.italicOption.checked = Boolean(state.italic);
       elements.underlineOption.checked = Boolean(state.underline);
@@ -1019,16 +959,6 @@
       return `#${toHex(r)}${toHex(g)}${toHex(b)}`.toUpperCase();
     }
 
-    function interpolateColor(startHex, endHex, ratio) {
-      const start = hexToRgb(startHex);
-      const end = hexToRgb(endHex);
-
-      return rgbToHex(
-        start.r + (end.r - start.r) * ratio,
-        start.g + (end.g - start.g) * ratio,
-        start.b + (end.b - start.b) * ratio
-      );
-    }
 
     function hslToHex(h, s, l) {
       s /= 100;
@@ -1074,22 +1004,13 @@
       return `<color=${color}>${content}`;
     }
 
-    function colorizeCharacters(text, getColor) {
-      const characters = Array.from(text);
-
-      return characters
-        .map((character, index) =>
-          wrapColor(character, getColor(index, characters.length), false)
-        )
-        .join("");
-    }
 
     function applyTextStyles(text, state) {
       let result = text;
 
       /*
        * 単色では下線をcolorタグの内側へ入れる。
-       * グラデーション・虹色・装飾なしでは、文字数を抑えるため
+       * 装飾なしでは、文字数を抑えるため
        * 下線タグを全体の外側へ1回だけ付ける。
        */
       if (state.underline && state.mode !== "single") {
@@ -1125,11 +1046,7 @@
     }
 
     function renderModeControls(mode) {
-      elements.colorSettings.classList.toggle(
-        "hidden",
-        mode !== "single" && mode !== "gradient"
-      );
-      elements.endColorField.classList.toggle("hidden", mode !== "gradient");
+      elements.colorSettings.classList.toggle("hidden", mode !== "single");
     }
 
     function renderPreview(state) {
@@ -1148,16 +1065,6 @@
         preview.style.color = state.startColor;
       }
 
-      if (state.mode === "gradient" || state.mode === "rainbow") {
-        const gradient = state.mode === "gradient"
-          ? `linear-gradient(90deg, ${state.startColor}, ${state.endColor})`
-          : "linear-gradient(90deg, #ff3030, #ff9f1c, #ffe600, #2ed573, #00c8ff, #4169e1, #9b59ff)";
-
-        preview.style.backgroundImage = gradient;
-        preview.style.webkitBackgroundClip = "text";
-        preview.style.backgroundClip = "text";
-        preview.style.webkitTextFillColor = "transparent";
-      }
     }
 
     let wasOverLimit = false;
@@ -1301,7 +1208,6 @@
         .forEach((input) => input.addEventListener("change", render));
 
       bindInlinePicker("start");
-      bindInlinePicker("end");
 
       elements.copyButton.addEventListener("click", copyOutput);
       elements.resetButton.addEventListener("click", () => {
@@ -1313,7 +1219,6 @@
     renderPresets();
     attachEvents();
     setPickerColor("start", DEFAULT_STATE.startColor);
-    setPickerColor("end", DEFAULT_STATE.endColor);
     applyState(DEFAULT_STATE);
   </script>
 </body>
