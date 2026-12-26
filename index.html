@@ -273,12 +273,25 @@
     }
 
     .color-swatch {
+      position: relative;
       width: 56px;
       height: 56px;
       border: 1px solid var(--border);
       border-radius: 12px;
       background: #ffffff;
       box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.55);
+      cursor: pointer;
+    }
+
+    .color-swatch input[type="color"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      border: none;
+      opacity: 0;
+      cursor: pointer;
     }
 
     .picker-controls {
@@ -639,7 +652,9 @@
           <div class="color-field">
             <label class="field-label">文字色</label>
             <div class="inline-picker" data-picker="start">
-              <div id="startSwatch" class="color-swatch" aria-label="文字色のプレビュー"></div>
+              <label id="startSwatch" class="color-swatch" title="カラーパレットを開く">
+                <input id="startColorInput" type="color" value="#ff4f9a" aria-label="カラーパレットで文字色を指定">
+              </label>
 
               <div class="picker-controls">
                 <div class="slider-row">
@@ -766,6 +781,7 @@
       previewText: $("#previewText"),
       startHex: $("#startHex"),
       startSwatch: $("#startSwatch"),
+      startColorInput: $("#startColorInput"),
       startHue: $("#startHue"),
       startSat: $("#startSat"),
       startLight: $("#startLight"),
@@ -886,6 +902,9 @@
 
       elements[`${prefix}Hex`].value = hex;
       elements[`${prefix}Swatch`].style.background = hex;
+      if (elements[`${prefix}ColorInput`]) {
+        elements[`${prefix}ColorInput`].value = hex.toLowerCase();
+      }
       elements[`${prefix}HueValue`].textContent = `${hue}°`;
       elements[`${prefix}SatValue`].textContent = `${sat}%`;
       elements[`${prefix}LightValue`].textContent = `${light}%`;
@@ -1214,6 +1233,12 @@
         .forEach((input) => input.addEventListener("change", render));
 
       bindInlinePicker("start");
+
+      elements.startColorInput.addEventListener("input", () => {
+        selectedColorName = null;
+        setPickerColor("start", elements.startColorInput.value);
+        render();
+      });
 
       elements.copyButton.addEventListener("click", copyOutput);
       elements.resetButton.addEventListener("click", () => {
