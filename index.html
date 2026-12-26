@@ -791,6 +791,11 @@
         </div>
       </div>
 
+      <div class="section">
+        <h3 class="section-title">色</h3>
+        <div class="partial-tools" id="manualColorTools"></div>
+      </div>
+
       <div class="section" id="colorSettings">
         <div class="color-grid">
           <div class="color-field">
@@ -907,6 +912,7 @@
       presetTab: $("#presetTab"),
       manualPanel: $("#manualPanel"),
       presetPanel: $("#presetPanel"),
+      manualColorTools: $("#manualColorTools"),
       copyButton: $("#copyButton"),
       resetButton: $("#resetButton"),
       copyStatus: $("#copyStatus"),
@@ -1393,8 +1399,8 @@
       }
     }
 
-    function applyColorToTarget(color, previewColor) {
-      recordHistory("color");
+    function applyColorToTarget(color, previewColor, historyKey = "color") {
+      recordHistory(historyKey);
       syncSegments(getText());
       const { start, end } = targetRange();
       if (start === end) return;
@@ -1421,6 +1427,43 @@
       }
       render();
       restoreSelection();
+    }
+
+    const NAMED_COLORS = [
+      ["red", "レッド", "#FF0000"],
+      ["orange", "オレンジ", "#FFA500"],
+      ["yellow", "イエロー", "#FFFF00"],
+      ["green", "グリーン", "#00FF00"],
+      ["blue", "ブルー", "#0000FF"],
+      ["purple", "パープル", "#800080"],
+      ["white", "ホワイト", "#FFFFFF"],
+      ["black", "ブラック", "#000000"]
+    ];
+
+    function renderManualColors() {
+      const fragment = document.createDocumentFragment();
+      NAMED_COLORS.forEach(([name, label, hex]) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "partial-button";
+        button.innerHTML = `<span class="partial-swatch" style="background:${hex}"></span>${label}`;
+        button.addEventListener("click", () => {
+          setPickerColor(hex);
+          applyColorToTarget(name, hex, null);
+          restoreSelection();
+        });
+        fragment.appendChild(button);
+      });
+      const noneButton = document.createElement("button");
+      noneButton.type = "button";
+      noneButton.className = "partial-button";
+      noneButton.textContent = "色なし";
+      noneButton.addEventListener("click", () => {
+        applyColorToTarget(null, null, null);
+        restoreSelection();
+      });
+      fragment.appendChild(noneButton);
+      elements.manualColorTools.appendChild(fragment);
     }
 
     function renderPresets() {
@@ -1591,6 +1634,7 @@
     }
 
     renderPresets();
+    renderManualColors();
     attachEvents();
     setPickerColor(DEFAULT_COLOR);
     segments = [plainSegment(DEFAULT_TEXT)];
