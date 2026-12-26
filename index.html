@@ -387,6 +387,15 @@
       border-color: var(--primary);
     }
 
+    .partial-button:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    .partial-button:disabled:hover {
+      border-color: var(--border);
+    }
+
     .partial-swatch {
       display: inline-block;
       width: 12px;
@@ -719,6 +728,8 @@
             下線
           </label>
           <button class="partial-button" type="button" id="clearDecorationButton">装飾を消す</button>
+          <button class="partial-button" type="button" id="undoButton">↩ 戻す</button>
+          <button class="partial-button" type="button" id="redoButton">↪ 進める</button>
         </div>
       </div>
 
@@ -814,6 +825,8 @@
       italicOption: $("#italicOption"),
       underlineOption: $("#underlineOption"),
       clearDecorationButton: $("#clearDecorationButton"),
+      undoButton: $("#undoButton"),
+      redoButton: $("#redoButton"),
       presetList: $("#presetList"),
       copyButton: $("#copyButton"),
       resetButton: $("#resetButton"),
@@ -868,6 +881,60 @@
      */
     let segments = [];
     let lastSelection = null;
+
+    // 編集履歴（戻す／進める）。連続する同じ種類の操作は1回分にまとめる。
+    const undoStack = [];
+    const redoStack = [];
+    let lastHistoryKey = null;
+    let lastHistoryTime = 0;
+
+    function snapshot() {
+      return {
+        text: elements.sourceText.value,
+        segments: segments.map((segment) => ({ ...segment }))
+      };
+    }
+
+    function recordHistory(key = null) {
+      const now = Date.now();
+      if (key && key === lastHistoryKey && now - lastHistoryTime < 1000) {
+        lastHistoryTime = now;
+        return;
+      }
+      lastHistoryKey = key;
+      lastHistoryTime = now;
+      undoStack.push(snapshot());
+      if (undoStack.length > 100) undoStack.shift();
+      redoStack.length = 0;
+      updateHistoryButtons();
+    }
+
+    function restoreSnapshot(state) {
+      elements.sourceText.value = state.text;
+      segments = state.segments.map((segment) => ({ ...segment }));
+      lastSelection = null;
+      lastHistoryKey = null;
+      render();
+    }
+
+    function undo() {
+      if (!undoStack.length) return;
+      redoStack.push(snapshot());
+      restoreSnapshot(undoStack.pop());
+      updateHistoryButtons();
+    }
+
+    function redo() {
+      if (!redoStack.length) return;
+      undoStack.push(snapshot());
+      restoreSnapshot(redoStack.pop());
+      updateHistoryButtons();
+    }
+
+    function updateHistoryButtons() {
+      elements.undoButton.disabled = !undoStack.length;
+      elements.redoButton.disabled = !redoStack.length;
+    }
 
     function plainSegment(text) {
       return { text, color: null, previewColor: null, bold: false, italic: false, underline: false };
@@ -1167,6 +1234,7 @@
     }
 
     function applyColorToTarget(color, previewColor) {
+      recordHistory("color");
       syncSegments(elements.sourceText.value);
       const { start, end } = targetRange();
       if (start === end) return;
@@ -1178,6 +1246,7 @@
     }
 
     function applyPreset(preset) {
+      recordHistory();
       setPickerColor(preset.startColor);
       syncSegments(elements.sourceText.value);
       const { start, end } = targetRange();
@@ -1236,6 +1305,9 @@
     }
 
     function attachEvents() {
+      elements.sourceText.addEventListener("beforeinput", () => {
+        recordHistory("text");
+      });
       elements.sourceText.addEventListener("input", () => {
         lastSelection = null;
         render();
@@ -1281,6 +1353,7 @@
         [elements.underlineOption, "underline"]
       ].forEach(([checkbox, key]) => {
         checkbox.addEventListener("change", () => {
+          recordHistory();
           syncSegments(elements.sourceText.value);
           const { start, end } = targetRange();
           if (start !== end) {
@@ -1294,6 +1367,7 @@
       });
 
       elements.clearDecorationButton.addEventListener("click", () => {
+        recordHistory();
         syncSegments(elements.sourceText.value);
         const { start, end } = targetRange();
         if (start !== end) {
@@ -1310,7 +1384,11 @@
       });
 
       elements.copyButton.addEventListener("click", copyOutput);
+      elements.undoButton.addEventListener("click", undo);
+      elements.redoButton.addEventListener("click", redo);
+
       elements.resetButton.addEventListener("click", () => {
+        recordHistory();
         elements.sourceText.value = DEFAULT_TEXT;
         lastSelection = null;
         segments = [plainSegment(DEFAULT_TEXT)];
@@ -1324,6 +1402,7 @@
     attachEvents();
     setPickerColor(DEFAULT_COLOR);
     segments = [plainSegment(elements.sourceText.value)];
+    updateHistoryButtons();
     render();
   </script>
 </body>
