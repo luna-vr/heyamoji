@@ -390,10 +390,15 @@
     }
 
     .partial-tools {
-      display: flex;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 8px;
       margin-top: 10px;
+    }
+
+    .partial-tools .partial-button {
+      padding: 8px 4px;
+      white-space: nowrap;
     }
 
     .partial-button {
@@ -697,6 +702,21 @@
       .preset-button {
         padding: 10px 6px;
         font-size: 0.9rem;
+      }
+
+      .partial-tools {
+        gap: 6px;
+      }
+
+      .partial-tools .partial-button {
+        padding: 8px 2px;
+        font-size: 0.78rem;
+      }
+
+      .partial-swatch {
+        width: 10px;
+        height: 10px;
+        margin-right: 3px;
       }
 
       .counter-grid {
