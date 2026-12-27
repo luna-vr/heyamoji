@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="VRChatワールド「ひまり旅館」の部屋名を装飾する無料ツール。40文字制限を確認しながら、文字色・太字・斜体・下線の装飾タグを生成できます。">
+  <meta name="description" content="VRChatワールド「ひまり旅館」の部屋名に、色や太字などの装飾を付けられる無料ツール。40文字制限を確認しながら使えます。">
   <link rel="canonical" href="https://heyamoji.vpop.site/">
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="へやもじ">
-  <meta property="og:description" content="「ひまり旅館」の部屋名専用。文字色・太字などの装飾タグを、40文字制限を確認しながら生成できる無料ツールです。">
+  <meta property="og:description" content="「ひまり旅館」の部屋名専用。色や太字などの装飾を付けて、40文字制限を確認しながら使える無料ツールです。">
   <meta property="og:url" content="https://heyamoji.vpop.site/">
   <meta property="og:image" content="https://heyamoji.vpop.site/ogp.png">
   <meta property="og:image:width" content="1200">
@@ -740,11 +740,11 @@
 <body>
   <header class="site-header">
     <div class="container">
-      <div class="badge">ひまり旅館専用・非公式ツール</div>
+      <div class="badge">ひまり旅館専用</div>
       <h1 class="site-title">へやもじ</h1>
       <p class="site-description">
-        「ひまり旅館」の部屋名を入力し、色などの装飾タグを生成できます。
-        完成した文字列をコピーして、ひまり旅館の部屋名入力欄に貼り付けてください。
+        「ひまり旅館」の部屋名に、色や太字などの装飾を付けられます。
+        できあがった文字列をコピーして、部屋名の入力欄に貼り付けてください。
       </p>
     </div>
   </header>
@@ -769,11 +769,11 @@
       <div class="section">
       <div class="counter-grid">
         <div class="counter-card">
-          <span class="counter-label">表示文字数</span>
+          <span class="counter-label">部屋名の文字数</span>
           <span id="visibleCount" class="counter-value">0</span>
         </div>
         <div class="counter-card">
-          <span class="counter-label">生成文字数</span>
+          <span class="counter-label">入力文字数（40まで）</span>
           <span id="generatedCount" class="counter-value">0</span>
         </div>
         <div class="counter-card">
@@ -786,7 +786,7 @@
       </div>
 
       <div class="section">
-        <p class="mode-note">※ひまり旅館の部屋名は40文字制限です。部屋名の文字を選択してから色やプリセットを選ぶと、その部分だけに装飾が付きます。選択していないときは部屋名全体に付きます。</p>
+        <p class="mode-note">※部屋名は40文字までです。文字を選んでから色を押すと、その部分だけに付きます。選んでいないときは全体に付きます。</p>
       </div>
 
       <div class="section">
@@ -820,7 +820,7 @@
       <div class="section" id="colorSettings">
         <div class="color-grid">
           <div class="color-field">
-            <label class="field-label">文字色</label>
+            <label class="field-label">好きな色を選ぶ</label>
             <div class="inline-picker" data-picker="start">
               <label id="startSwatch" class="color-swatch" title="カラーパレットを開く">
                 <input id="startColorInput" type="color" value="#ff4f9a" aria-label="カラーパレットで文字色を指定">
@@ -828,19 +828,19 @@
 
               <div class="picker-controls">
                 <div class="slider-row">
-                  <span>色相</span>
+                  <span>色合い</span>
                   <input id="startHue" class="hue-slider" type="range" min="0" max="360" value="337">
                   <span id="startHueValue">337°</span>
                 </div>
 
                 <div class="slider-row">
-                  <span>彩度</span>
+                  <span>鮮やかさ</span>
                   <input id="startSat" class="sat-slider" type="range" min="0" max="100" value="100">
                   <span id="startSatValue">100%</span>
                 </div>
 
                 <div class="slider-row">
-                  <span>明度</span>
+                  <span>明るさ</span>
                   <input id="startLight" class="light-slider" type="range" min="0" max="100" value="65">
                   <span id="startLightValue">65%</span>
                 </div>
@@ -855,7 +855,6 @@
         </div>
         <div id="presetPanel" class="hidden">
       <div class="section">
-        <h3 class="section-title">プリセット</h3>
         <div id="presetList" class="preset-list"></div>
       </div>
 
@@ -865,11 +864,7 @@
       <div class="section">
       <div id="limitToast" class="limit-toast" role="status" aria-live="polite"></div>
 
-      <div class="notice">
-        このツールは、ひまり旅館の部屋名専用です。
-        生成した文字列が40文字を超えると、部屋名に設定できません。
-      </div>
-    
+
       </div>
 
       <div class="section">
@@ -1338,7 +1333,7 @@
     function showLimitToast(generatedLength, limit) {
       const over = generatedLength - limit;
       elements.limitToast.textContent =
-        `⚠️ 40文字制限を${over}文字超えています（生成文字数 ${generatedLength}文字）`;
+        `⚠️ 40文字を${over}文字超えています（入力文字数 ${generatedLength}文字）`;
       elements.limitToast.classList.add("show");
       clearTimeout(limitToastTimer);
       limitToastTimer = setTimeout(() => {
@@ -1651,7 +1646,7 @@
         segments = [plainSegment(DEFAULT_TEXT)];
         setPickerColor(DEFAULT_COLOR);
         render();
-        setStatus(elements.copyStatus, "初期設定に戻しました。", "success");
+        setStatus(elements.copyStatus, "最初に戻しました。", "success");
       });
     }
 
