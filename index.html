@@ -567,7 +567,7 @@
 
     .counter-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
       margin-top: 14px;
     }
@@ -776,10 +776,6 @@
           <span class="counter-label">入力文字数（40まで）</span>
           <span id="generatedCount" class="counter-value">0</span>
         </div>
-        <div class="counter-card">
-          <span class="counter-label">装飾タグ数</span>
-          <span id="tagCount" class="counter-value">0</span>
-        </div>
       </div>
 
       <div id="lengthWarning" class="status-message" aria-live="polite"></div>
@@ -935,7 +931,6 @@
       resultWarning: $("#resultWarning"),
       visibleCount: $("#visibleCount"),
       generatedCount: $("#generatedCount"),
-      tagCount: $("#tagCount"),
       lengthWarning: $("#lengthWarning"),
       limitToast: $("#limitToast")
     };
@@ -1344,11 +1339,9 @@
     function renderCounters(rawText, output) {
       const visibleLength = Array.from(rawText).length;
       const generatedLength = Array.from(output).length;
-      const tagCount = (output.match(/<\/?[^>]+>/g) ?? []).length;
       const limit = 40;
       elements.visibleCount.textContent = visibleLength;
       elements.generatedCount.textContent = generatedLength;
-      elements.tagCount.textContent = tagCount;
       elements.lengthWarning.textContent = "";
       if (generatedLength > limit) {
         if (!wasOverLimit) {
