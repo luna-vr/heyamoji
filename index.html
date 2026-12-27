@@ -411,6 +411,12 @@
       border-color: var(--primary);
     }
 
+    .style-button[aria-pressed="true"] {
+      border-color: var(--primary);
+      background: linear-gradient(135deg, #f6a5b8, #f7c59f);
+      color: #5b4036;
+    }
+
     .partial-button:disabled {
       opacity: 0.45;
       cursor: default;
@@ -774,20 +780,11 @@
         </div>
         <div id="manualPanel">
       <div class="section" id="extraSettings">
-        <h3 class="section-title">追加装飾</h3>
+        <h3 class="section-title">文字スタイル</h3>
         <div class="option-list">
-          <label class="choice">
-            <input id="boldOption" type="checkbox">
-            太字
-          </label>
-          <label class="choice">
-            <input id="italicOption" type="checkbox">
-            斜体
-          </label>
-          <label class="choice">
-            <input id="underlineOption" type="checkbox">
-            下線
-          </label>
+          <button class="partial-button style-button" type="button" id="boldOption" aria-pressed="false"><b>太字</b></button>
+          <button class="partial-button style-button" type="button" id="italicOption" aria-pressed="false"><i>斜体</i></button>
+          <button class="partial-button style-button" type="button" id="underlineOption" aria-pressed="false"><u>下線</u></button>
         </div>
       </div>
 
@@ -1306,9 +1303,9 @@
 
     function updateStyleCheckboxes() {
       const { start, end } = targetRange();
-      elements.boldOption.checked = rangeHasStyle(start, end, "bold");
-      elements.italicOption.checked = rangeHasStyle(start, end, "italic");
-      elements.underlineOption.checked = rangeHasStyle(start, end, "underline");
+      elements.boldOption.setAttribute("aria-pressed", String(rangeHasStyle(start, end, "bold")));
+      elements.italicOption.setAttribute("aria-pressed", String(rangeHasStyle(start, end, "italic")));
+      elements.underlineOption.setAttribute("aria-pressed", String(rangeHasStyle(start, end, "underline")));
     }
 
     let wasOverLimit = false;
@@ -1587,14 +1584,15 @@
         [elements.boldOption, "bold"],
         [elements.italicOption, "italic"],
         [elements.underlineOption, "underline"]
-      ].forEach(([checkbox, key]) => {
-        checkbox.addEventListener("change", () => {
+      ].forEach(([button, key]) => {
+        button.addEventListener("click", () => {
           recordHistory();
           syncSegments(getText());
           const { start, end } = targetRange();
           if (start !== end) {
+            const nextValue = !rangeHasStyle(start, end, key);
             applyToRange(start, end, (piece) => {
-              piece[key] = checkbox.checked;
+              piece[key] = nextValue;
             });
           }
           render();
