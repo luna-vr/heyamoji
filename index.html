@@ -785,7 +785,7 @@
           <span id="visibleCount" class="counter-value">0</span>
         </div>
         <div class="counter-card">
-          <span class="counter-label">入力文字数（40まで）</span>
+          <span class="counter-label">装飾込み文字数（40まで）</span>
           <span id="generatedCount" class="counter-value">0</span>
         </div>
       </div>
@@ -1340,7 +1340,7 @@
     function showLimitToast(generatedLength, limit) {
       const over = generatedLength - limit;
       elements.limitToast.textContent =
-        `⚠️ 40文字を${over}文字超えています（入力文字数 ${generatedLength}文字）`;
+        `⚠️ 40文字を${over}文字超えています（装飾込み文字数 ${generatedLength}文字）`;
       elements.limitToast.classList.add("show");
       clearTimeout(limitToastTimer);
       limitToastTimer = setTimeout(() => {
