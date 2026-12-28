@@ -125,6 +125,11 @@
       line-height: 1.8;
     }
 
+    /* 文節の途中で改行されないようにする */
+    .phrase {
+      display: inline-block;
+    }
+
     .app {
       display: block;
       padding-bottom: 48px;
@@ -766,8 +771,8 @@
       <div class="badge">VRChat「ひまり旅館」向け・非公式ツール</div>
       <h1 class="site-title">へやもじ</h1>
       <p class="site-description">
-        「ひまり旅館」の部屋名に、色や太字などの装飾を付けられます。
-        できあがった文字列をコピーして、部屋名の入力欄に貼り付けてください。
+        <span class="phrase">「ひまり旅館」の部屋名に、</span><span class="phrase">色や太字などの装飾を付けられます。</span><br>
+        <span class="phrase">できあがった文字列をコピーして、</span><span class="phrase">部屋名の入力欄に貼り付けてください。</span>
       </p>
     </div>
   </header>
