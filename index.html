@@ -590,6 +590,15 @@
       font-weight: 800;
     }
 
+    .counter-value.over {
+      color: var(--danger);
+    }
+
+    .counter-over {
+      margin-left: 2px;
+      font-size: 0.85em;
+    }
+
     .status-message {
       min-height: 24px;
       margin-top: 10px;
@@ -1353,7 +1362,18 @@
       const generatedLength = Array.from(output).length;
       const limit = 40;
       elements.visibleCount.textContent = visibleLength;
-      elements.generatedCount.textContent = generatedLength;
+      if (generatedLength > limit) {
+        // 超えた分が一目で分かるよう「43（+3）」の形で出す
+        const over = document.createElement("span");
+        over.className = "counter-over";
+        over.textContent = `（+${generatedLength - limit}）`;
+        elements.generatedCount.textContent = generatedLength;
+        elements.generatedCount.appendChild(over);
+        elements.generatedCount.classList.add("over");
+      } else {
+        elements.generatedCount.textContent = generatedLength;
+        elements.generatedCount.classList.remove("over");
+      }
       elements.lengthWarning.textContent = "";
       if (generatedLength > limit) {
         if (!wasOverLimit) {
