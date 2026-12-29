@@ -430,12 +430,6 @@
       border-color: var(--primary);
     }
 
-    .style-button[aria-pressed="true"] {
-      border-color: var(--primary);
-      background: linear-gradient(135deg, #f6a5b8, #f7c59f);
-      color: #5b4036;
-    }
-
     .partial-button:disabled {
       opacity: 0.45;
       cursor: default;
@@ -479,10 +473,6 @@
       transform: translateY(-2px);
       border-color: rgba(217, 93, 120, 0.55);
       box-shadow: 0 8px 18px rgba(214, 140, 120, 0.18);
-    }
-
-    .preset-list .preset-button:last-child {
-      grid-column: span 2;
     }
 
     .actions {
@@ -731,6 +721,10 @@
         font-size: 0.9rem;
       }
 
+      .preset-list .preset-button:last-child {
+        grid-column: span 2;
+      }
+
       .partial-tools {
         gap: 6px;
       }
@@ -841,9 +835,10 @@
       <div class="section" id="extraSettings">
         <h3 class="section-title">文字スタイル</h3>
         <div class="option-list">
-          <button class="partial-button style-button" type="button" id="boldOption" aria-pressed="false"><b>太字</b></button>
-          <button class="partial-button style-button" type="button" id="italicOption" aria-pressed="false"><i>斜体</i></button>
-          <button class="partial-button style-button" type="button" id="underlineOption" aria-pressed="false"><u>下線</u></button>
+          <button class="partial-button style-button" type="button" id="boldOption"><b>太字</b></button>
+          <button class="partial-button style-button" type="button" id="italicOption"><i>斜体</i></button>
+          <button class="partial-button style-button" type="button" id="underlineOption"><u>下線</u></button>
+          <button class="partial-button style-button" type="button" id="normalOption">通常</button>
         </div>
       </div>
 
@@ -956,6 +951,7 @@
       boldOption: $("#boldOption"),
       italicOption: $("#italicOption"),
       underlineOption: $("#underlineOption"),
+      normalOption: $("#normalOption"),
       clearDecorationButton: $("#clearDecorationButton"),
       undoButton: $("#undoButton"),
       redoButton: $("#redoButton"),
@@ -988,9 +984,10 @@
       ["sexy", "💋 セクシー", null, "#FF69B4", false, true],
       ["sakura", "🌸 さくら", null, "#FFB7C5", true],
       ["sorairo", "☁️ そらいろ", null, "#87CEEB", true],
-      ["mattari", "🌿 まったり", null, "#7FD8BE"],
       ["lavender", "💜 ラベンダー", null, "#B39DDB", false, true],
-      ["gold", "✨ ゴールド", null, "#FFD700", true],
+      ["wine", "🍷 ワイン", null, "#9B2C4A", true],
+      ["neon", "⚡ ネオン", null, "#00E5CC", true],
+      ["yozora", "🌌 よぞら", null, "#5B6ABF", false, true],
       ["bar", "🍸 バー", null, "#C98A3D", false, true]
     ].map(([id, label, colorName, startColor, bold = false, italic = false]) => ({
       id,
@@ -1138,22 +1135,6 @@
       return { start: 0, end: length };
     }
 
-    function rangeHasStyle(start, end, key) {
-      let position = 0;
-      let found = false;
-      let all = true;
-      segments.forEach((segment) => {
-        const segmentStart = position;
-        const segmentEnd = position + segment.text.length;
-        position = segmentEnd;
-        if (segmentEnd > start && segmentStart < end) {
-          found = true;
-          if (!segment[key]) all = false;
-        }
-      });
-      return found && all;
-    }
-
     function escapeRichText(text) {
       return String(text)
         .replaceAll("&", "&amp;")
@@ -1295,7 +1276,6 @@
       const output = generateOutput();
       elements.resultText.value = output;
       renderCounters(getText(), output);
-      updateStyleCheckboxes();
       clearStatus();
     }
 
@@ -1349,13 +1329,6 @@
       };
       walk(elements.sourceText, plainSegment(""));
       segments = mergeSegments(parsed.filter((segment) => segment.text));
-    }
-
-    function updateStyleCheckboxes() {
-      const { start, end } = targetRange();
-      elements.boldOption.setAttribute("aria-pressed", String(rangeHasStyle(start, end, "bold")));
-      elements.italicOption.setAttribute("aria-pressed", String(rangeHasStyle(start, end, "italic")));
-      elements.underlineOption.setAttribute("aria-pressed", String(rangeHasStyle(start, end, "underline")));
     }
 
     let wasOverLimit = false;
@@ -1575,7 +1548,6 @@
       const start = Math.min(a, b);
       const end = Math.max(a, b);
       lastSelection = start < end ? { start, end } : null;
-      updateStyleCheckboxes();
     }
 
     function selectTab(which) {
@@ -1660,14 +1632,28 @@
           syncSegments(getText());
           const { start, end } = targetRange();
           if (start !== end) {
-            const nextValue = !rangeHasStyle(start, end, key);
             applyToRange(start, end, (piece) => {
-              piece[key] = nextValue;
+              piece[key] = true;
             });
           }
           render();
           restoreSelection();
         });
+      });
+
+      elements.normalOption.addEventListener("click", () => {
+        recordHistory();
+        syncSegments(getText());
+        const { start, end } = targetRange();
+        if (start !== end) {
+          applyToRange(start, end, (piece) => {
+            piece.bold = false;
+            piece.italic = false;
+            piece.underline = false;
+          });
+        }
+        render();
+        restoreSelection();
       });
 
       elements.clearDecorationButton.addEventListener("click", () => {
