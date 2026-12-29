@@ -481,6 +481,10 @@
       box-shadow: 0 8px 18px rgba(214, 140, 120, 0.18);
     }
 
+    .preset-list .preset-button:last-child {
+      grid-column: span 2;
+    }
+
     .actions {
       display: flex;
       flex-wrap: wrap;
@@ -975,23 +979,19 @@
     const DEFAULT_COLOR = "#FF4F9A";
 
     /*
-     * プリセットは色名（<color=red>など）で登録し、生成コードを短くする。
+     * プリセットは色とスタイルの組み合わせ。色名があるものは色名で登録し、生成コードを短くする。
      * startColorはプレビュー表示用の色。
-     * セクシーだけ色名にないピンクのためカラーコード登録。
+     * 中間色はカラーコード登録。
      */
     const PRESETS = [
-      ["red", "🔴 レッド", "red", "#FF0000"],
-      ["orange", "🟠 オレンジ", "orange", "#FFA500"],
-      ["yellow", "🟡 イエロー", "yellow", "#FFFF00"],
-      ["green", "🟢 グリーン", "green", "#00FF00"],
-      ["blue", "🔵 ブルー", "blue", "#0000FF"],
-      ["purple", "🟣 パープル", "purple", "#800080"],
-      ["white", "⚪ ホワイト", "white", "#FFFFFF"],
-      ["black", "⚫ ブラック", "black", "#000000"],
       ["beginner", "🟢 初心者歓迎", "green", "#00FF00", true],
-      ["warning", "⚠️ 警戒色", "yellow", "#FFFF00", true],
-      ["danger", "🚫 危険", "red", "#FF0000", true],
-      ["sexy", "💋 セクシー", null, "#FF69B4", false, true]
+      ["sexy", "💋 セクシー", null, "#FF69B4", false, true],
+      ["sakura", "🌸 さくら", null, "#FFB7C5", true],
+      ["sorairo", "☁️ そらいろ", null, "#87CEEB", true],
+      ["mattari", "🌿 まったり", null, "#7FD8BE"],
+      ["lavender", "💜 ラベンダー", null, "#B39DDB", false, true],
+      ["gold", "✨ ゴールド", null, "#FFD700", true],
+      ["bar", "🍸 バー", null, "#C98A3D", false, true]
     ].map(([id, label, colorName, startColor, bold = false, italic = false]) => ({
       id,
       label,
