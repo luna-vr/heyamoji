@@ -68,8 +68,8 @@
         sans-serif;
       color: var(--text);
       background:
-        radial-gradient(circle at top left, rgba(244, 143, 177, 0.20), transparent 32%),
-        radial-gradient(circle at top right, rgba(255, 196, 120, 0.22), transparent 28%),
+        linear-gradient(rgba(255, 245, 238, 0.84), rgba(255, 245, 238, 0.84)),
+        url("ogp.png") center / cover no-repeat fixed,
         var(--background);
     }
 
@@ -122,7 +122,7 @@
 
     .site-title img {
       display: block;
-      width: 50%; border-radius: 20px;
+      width: min(420px, 80%);
       max-width: 100%;
       height: auto;
       margin: 0 auto;
@@ -695,7 +695,7 @@
       }
     }
 
-    @media (max-width: 600px) { .site-title img { width: 100%; }
+    @media (max-width: 600px) { .site-title img { width: min(320px, 85%); }
       .container {
         width: min(100% - 20px, 1100px);
       }
@@ -778,7 +778,7 @@
   <header class="site-header">
     <div class="container">
       <div class="badge">VRChat「ひまり旅館」向け・非公式ツール</div>
-      <h1 class="site-title"><img src="ogp.png" alt="へやもじ ひまり旅館の部屋名をカラフルに！" width="1200" height="630"></h1>
+      <h1 class="site-title"><img src="title.png" alt="へやもじ"></h1>
       <p class="site-description">
         <span class="phrase">「ひまり旅館」の部屋名に、</span><span class="phrase">色や太字などの装飾を付けられます。</span><br>
         <span class="phrase">できあがった文字列をコピーして、</span><span class="phrase">部屋名の入力欄に貼り付けてください。</span>
