@@ -911,9 +911,6 @@
           <button id="copyButton" class="button button-primary" type="button">
             コピーする
           </button>
-          <button id="resetButton" class="button button-secondary" type="button">
-            リセット
-          </button>
         </div>
 
         <div id="copyStatus" class="status-message" aria-live="polite"></div>
@@ -960,7 +957,6 @@
       presetPanel: $("#presetPanel"),
       manualColorTools: $("#manualColorTools"),
       copyButton: $("#copyButton"),
-      resetButton: $("#resetButton"),
       copyStatus: $("#copyStatus"),
       resultWarning: $("#resultWarning"),
       visibleCount: $("#visibleCount"),
@@ -1675,14 +1671,6 @@
       elements.undoButton.addEventListener("click", undo);
       elements.redoButton.addEventListener("click", redo);
 
-      elements.resetButton.addEventListener("click", () => {
-        recordHistory();
-        lastSelection = null;
-        segments = [];
-        setPickerColor(DEFAULT_COLOR);
-        render();
-        setStatus(elements.copyStatus, "最初に戻しました。", "success");
-      });
     }
 
     renderPresets();
