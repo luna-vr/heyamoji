@@ -163,7 +163,7 @@
       border-top: 1px solid var(--border);
     }
 
-    .section:first-of-type {
+    #colorSettings { border-top: 0; }    .section:first-of-type {
       padding-top: 0;
       border-top: 0;
     }
@@ -252,7 +252,7 @@
       accent-color: var(--primary);
     }
 
-    .mode-note {
+    .color-heading-row {      display: flex;      align-items: baseline;      gap: 12px;      flex-wrap: wrap;    }    .color-heading-row .mode-note {      margin: 0;    }    .mode-note {
       margin: 10px 0 0;
       color: var(--warning);
       font-size: 0.86rem;
@@ -844,9 +844,9 @@
       </div>
 
       <div class="section">
-        <h3 class="section-title">色</h3>
+        <div class="color-heading-row"><h3 class="section-title">色</h3><p class="mode-note">※3色以上の装飾は40文字の制限にかかる可能性が高いです</p></div>
         <div class="partial-tools" id="manualColorTools"></div>
-        <p class="mode-note">※3色以上の設定は40文字の制限にかかる可能性が高いです</p>
+        
       </div>
 
       <div class="section" id="colorSettings">
