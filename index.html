@@ -260,7 +260,7 @@
       line-height: 1.6;
     }
 
-    .color-grid {
+    .color-apply-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; } .color-apply-row .field-label { margin: 0; } .color-grid {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       gap: 14px;
@@ -852,7 +852,7 @@
       <div class="section" id="colorSettings">
         <div class="color-grid">
           <div class="color-field">
-            <label class="field-label">好きな色を選ぶ</label>
+            <div class="color-apply-row"><label class="field-label">好きな色を選ぶ</label><button id="applyColorButton" class="partial-button" type="button">この色にする</button></div>
             <div class="inline-picker" data-picker="start">
               <label id="startSwatch" class="color-swatch" title="カラーパレットを開く">
                 <input id="startColorInput" type="color" value="#ff4f9a" aria-label="カラーパレットで文字色を指定">
@@ -954,7 +954,7 @@
       presetTab: $("#presetTab"),
       manualPanel: $("#manualPanel"),
       presetPanel: $("#presetPanel"),
-      manualColorTools: $("#manualColorTools"),
+      manualColorTools: $("#manualColorTools"), applyColorButton: $("#applyColorButton"),
       copyButton: $("#copyButton"),
       copyStatus: $("#copyStatus"),
       resultWarning: $("#resultWarning"),
@@ -1587,8 +1587,7 @@
       [elements.startHue, elements.startSat, elements.startLight].forEach((input) => {
         input.addEventListener("input", () => {
           updatePickerVisuals();
-          applyColorToTarget(currentPickerHex(), currentPickerHex());
-        });
+                  });
       });
 
       elements.startHex.addEventListener("input", () => {
@@ -1596,8 +1595,7 @@
         elements.startHex.setAttribute("aria-invalid", String(!normalized));
         if (normalized) {
           setPickerColor(normalized);
-          applyColorToTarget(normalized, normalized);
-        }
+                  }
       });
       elements.startHex.addEventListener("blur", () => {
         const normalized = normalizeHex(elements.startHex.value);
@@ -1611,8 +1609,7 @@
 
       elements.startColorInput.addEventListener("input", () => {
         setPickerColor(elements.startColorInput.value);
-        applyColorToTarget(currentPickerHex(), currentPickerHex());
-      });
+              });
 
       [
         [elements.boldOption, "bold"],
@@ -1666,7 +1663,7 @@
         restoreSelection();
       });
 
-      elements.copyButton.addEventListener("click", copyOutput);
+      elements.copyButton.addEventListener("click", copyOutput); elements.applyColorButton.addEventListener("click", () => { applyColorToTarget(currentPickerHex(), currentPickerHex()); restoreSelection(); });
       elements.undoButton.addEventListener("click", undo);
       elements.redoButton.addEventListener("click", redo);
 
